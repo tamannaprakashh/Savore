@@ -170,7 +170,11 @@ export default function App() {
             />
           )}
           {route === 'about' && (
-            <AboutPage onNavigate={navigate} onInspectChef={setInspectedChef} />
+            <AboutPage
+              onNavigate={navigate}
+              onInspectChef={setInspectedChef}
+              isModalOpen={inspectedChef !== null || isConciergeOpen}
+            />
           )}
           {route === 'menu' && (
             <MenuPage
@@ -183,6 +187,7 @@ export default function App() {
           {route === 'tasting-menu' && (
             <TastingMenuPage
               onReserveChefsTable={() => reserveWithView('The Main Open Hearth')}
+              isModalOpen={inspectedDish !== null || inspectedChef !== null || isConciergeOpen}
             />
           )}
           {route === 'reserve' && (
