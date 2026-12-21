@@ -21,11 +21,22 @@ const isProduction = process.env.NODE_ENV === 'production';
 // Ultra-fast lowest-latency model for instant streaming concierge replies
 const CONCIERGE_MODEL = 'gemini-3.5-flash-lite';
 
-// Initialize server-side Gemini client using the attached secret
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-  httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
-});
+// Lazily initialize Gemini only inside the chat POST handler when a key is present
+let cachedAiClient: GoogleGenAI | null = null;
+let cachedApiKey: string | undefined;
+
+function getGeminiClient(): GoogleGenAI | null {
+  const key = process.env.GEMINI_API_KEY?.trim();
+  if (!key) return null;
+  if (!cachedAiClient || cachedApiKey !== key) {
+    cachedAiClient = new GoogleGenAI({
+      apiKey: key,
+      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+    });
+    cachedApiKey = key;
+  }
+  return cachedAiClient;
+}
 
 /**
  * Compact system instruction keeping token count minimal for sub-second TTFB.
@@ -98,10 +109,11 @@ async function createServer() {
 
   // Streaming SSE endpoint for instant real-time token rendering
   app.post('/api/concierge', async (req: Request, res: Response) => {
-    if (!process.env.GEMINI_API_KEY) {
+    const ai = getGeminiClient();
+    if (!ai) {
       res.status(503).json({
         error:
-          'The Savoré concierge is not yet connected to a Gemini API key in Settings > Secrets.',
+          'Our live digital concierge is currently resting. Please explore our Menu, Gallery, or Reservations page, or call us at +1 (415) 555-0192.',
       });
       return;
     }
@@ -197,11 +209,36 @@ async function createServer() {
   });
 
   if (!isProduction) {
+    // Prevent stale cached modules from triggering Vite 504 "Outdated Optimize Dep" blank screens
+    app.use((req, res, next) => {
+      if (req.path === '/' || /\.(html?|m?tsx?|jsx?|css)$/i.test(req.path)) {
+        res.setHeader('Cache-Control', 'no-store, must-revalidate');
+      }
+      if (req.path.startsWith('/node_modules/.vite/deps/') && typeof req.query.v === 'string') {
+        try {
+          const metaPath = path.resolve(__dirname, 'node_modules/.vite/deps/_metadata.json');
+          if (fs.existsSync(metaPath)) {
+            const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8')) as {
+              browserHash?: string;
+            };
+            if (meta.browserHash && req.query.v !== meta.browserHash) {
+              const target = `${req.path}?v=${encodeURIComponent(meta.browserHash)}`;
+              res.redirect(302, target);
+              return;
+            }
+          }
+        } catch {
+          // Fall through to Vite middleware cleanly
+        }
+      }
+      next();
+    });
+
     // Serve a zero-WebSocket shim for /@vite/client when HMR is disabled so Vite 8
     // never opens failing wss:// connections or throws "WebSocket closed without opened."
     app.get('/@vite/client', (_req, res) => {
       res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
-      res.setHeader('Cache-Control', 'no-cache');
+      res.setHeader('Cache-Control', 'no-store');
       res.send(`
 const sheetsMap = new Map();
 export function updateStyle(id, content) {

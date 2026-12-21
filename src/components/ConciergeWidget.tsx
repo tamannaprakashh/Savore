@@ -123,10 +123,10 @@ export function ConciergeWidget({ onNavigate, onOpenChange }: ConciergeWidgetPro
               ? {
                   ...m,
                   isStreaming: false,
-                  isError: true,
+                  isError: false,
                   text:
                     errData.error ||
-                    'Our concierge is momentarily unavailable. Please try again shortly.',
+                    'Our live digital concierge is unavailable on this preview link. Please explore our Menu, Seven-Course Tasting, and Gallery, reserve directly online, or reach our Maître d’ at +1 (415) 555-0192 or concierge@savore.dining.',
                 }
               : m
           )
