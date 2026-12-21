@@ -1,0 +1,6 @@
+{
+  "name": "Maison Meil",
+  "description": "A Parisian-inspired ultra-luxury fine-dining house defined by candlelight, seasonal artistry, and private table hospitality.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

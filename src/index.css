@@ -1,0 +1,822 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --font-display: "Cinzel", Georgia, "Times New Roman", serif;
+  --font-heading: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-script: "Pinyon Script", cursive;
+  --font-body: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+
+  --bg-obsidian: #0B0908;
+  --bg-obsidian-deep: #080605;
+  --bg-obsidian-alt: #0E0B09;
+  --surface-glass: rgba(22, 18, 15, 0.65);
+  --gold-honey: #D6B270;
+  --gold-champagne: #F3E2BE;
+  --gold-amber: #9A6B2F;
+  --gold-hairline: rgba(214, 178, 112, 0.24);
+  --gold-inner: rgba(214, 178, 112, 0.1);
+  --ivory: #F7F2E8;
+  --parchment: #BFB5A4;
+  --ease-couture: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme {
+  --color-obsidian: #0B0908;
+  --color-espresso-deep: #080605;
+  --color-espresso-glass: #16120F;
+  --color-gold: #D6B270;
+  --color-champagne: #F3E2BE;
+  --color-amber: #9A6B2F;
+  --color-ivory: #F7F2E8;
+  --color-parchment: #BFB5A4;
+
+  --font-display: "Cinzel", Georgia, "Times New Roman", serif;
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-script: "Pinyon Script", cursive;
+  --font-sans: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-mono: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-label: "Cinzel", Georgia, "Times New Roman", serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-obsidian);
+    color: var(--ivory);
+    font-family: var(--font-body);
+    font-weight: 400;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: var(--bg-obsidian);
+    color: var(--ivory);
+    font-family: var(--font-body);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    line-height: 1.24;
+    text-wrap: balance;
+  }
+
+  input, select, textarea {
+    font-family: var(--font-body);
+  }
+
+  button {
+    font-family: var(--font-display);
+  }
+
+  img {
+    image-rendering: auto;
+  }
+}
+
+/* Font utility helpers */
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+.font-heading {
+  font-family: var(--font-heading);
+  font-weight: 400;
+}
+
+.font-script {
+  font-family: var(--font-script);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.45;
+}
+
+.font-label {
+  font-family: var(--font-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+}
+
+.font-body {
+  font-family: var(--font-body);
+  font-weight: 300;
+}
+
+/* Subtle animated ambient warm amber & honey-gold drift over Deep Velvet Espresso-Noir */
+@keyframes ambientAmberDrift {
+  0% {
+    background-position: 16% 20%, 84% 80%, 50% 6%;
+  }
+  50% {
+    background-position: 28% 30%, 72% 68%, 54% 16%;
+  }
+  100% {
+    background-position: 16% 20%, 84% 80%, 50% 6%;
+  }
+}
+
+.maison-ambient-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(700px circle at 18% 22%, rgba(214, 178, 112, 0.085), transparent 65%),
+    radial-gradient(620px circle at 82% 78%, rgba(154, 107, 47, 0.095), transparent 68%),
+    radial-gradient(760px circle at 50% 8%, rgba(243, 226, 190, 0.04), transparent 72%);
+  background-size: 125% 125%;
+  animation: ambientAmberDrift 28s ease-in-out infinite;
+}
+
+/* Ultra-subtle film-grain texture (0.6% opacity so 4K photos stay crystal clear) */
+.maison-film-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0.006;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+  mix-blend-mode: screen;
+}
+
+/* Hairline champagne-gold dividers */
+.gold-rule-tapered {
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, rgba(214, 178, 112, 0.48), transparent);
+}
+
+/* Frosted Smoked Obsidian Glass surface */
+.glass-surface {
+  background-color: rgba(22, 18, 15, 0.65);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(214, 178, 112, 0.22);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(243, 226, 190, 0.06);
+}
+
+/* Card glass border with refined hairline frame */
+.card-gold-border {
+  background-color: rgba(22, 18, 15, 0.65);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(214, 178, 112, 0.2);
+  border-radius: 1px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.42);
+  transition: border-color 0.65s var(--ease-couture), transform 0.75s var(--ease-couture), box-shadow 0.65s var(--ease-couture);
+}
+
+.card-gold-border:hover {
+  border-color: rgba(214, 178, 112, 0.52);
+  box-shadow: 0 24px 58px rgba(0, 0, 0, 0.58), 0 0 28px rgba(214, 178, 112, 0.1);
+}
+
+/* Shimmering Metallic Foil Gold Hero Text */
+@keyframes foilGoldSweep {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.foil-gold-text {
+  background: linear-gradient(
+    108deg,
+    #9A6B2F 0%,
+    #D6B270 28%,
+    #F3E2BE 48%,
+    #FFF8EA 52%,
+    #F3E2BE 58%,
+    #D6B270 76%,
+    #9A6B2F 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: foilGoldSweep 11s ease-in-out infinite;
+}
+
+/* Liquid-Gold Sweeping Primary Button */
+.gold-glow-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 1px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #F3E2BE;
+  background-color: rgba(11, 9, 8, 0.58);
+  border: 1px solid rgba(214, 178, 112, 0.62);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  transition: color 0.6s var(--ease-couture), border-color 0.6s var(--ease-couture), transform 0.55s var(--ease-couture), box-shadow 0.6s var(--ease-couture);
+}
+
+.gold-glow-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(120deg, #9A6B2F 0%, #D6B270 50%, #F3E2BE 100%);
+  transform: translateX(-102%);
+  transition: transform 0.72s var(--ease-couture);
+}
+
+.gold-glow-btn:hover {
+  color: #0B0908;
+  border-color: #F3E2BE;
+  transform: translateY(-1px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.56), 0 0 26px rgba(214, 178, 112, 0.22);
+}
+
+.gold-glow-btn:hover::before {
+  transform: translateX(0%);
+}
+
+.gold-glow-btn:active {
+  transform: translateY(0);
+}
+
+/* Sweeping Editorial Outline Button */
+.btn-editorial-outline {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 1px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  border: 1px solid rgba(214, 178, 112, 0.34);
+  color: #F7F2E8;
+  background: rgba(22, 18, 15, 0.48);
+  backdrop-filter: blur(12px);
+  transition: border-color 0.6s var(--ease-couture), color 0.6s var(--ease-couture), transform 0.55s var(--ease-couture);
+}
+
+.btn-editorial-outline::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(120deg, rgba(154, 107, 47, 0.3), rgba(214, 178, 112, 0.22));
+  transform: translateX(-102%);
+  transition: transform 0.68s var(--ease-couture);
+}
+
+.btn-editorial-outline:hover {
+  border-color: #F3E2BE;
+  color: #F3E2BE;
+  transform: translateY(-1px);
+}
+
+.btn-editorial-outline:hover::before {
+  transform: translateX(0%);
+}
+
+/* Hairline Gold Corner Brackets */
+.editorial-bracket {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  border-color: rgba(214, 178, 112, 0.44);
+  pointer-events: none;
+  z-index: 20;
+}
+
+/* Graceful slow image zoom on hover */
+.luxury-img-zoom {
+  transition: transform 1.15s var(--ease-couture), opacity 0.7s var(--ease-couture);
+}
+
+.group:hover .luxury-img-zoom {
+  transform: scale(1.03);
+}
+
+/* Subtle candlelit espresso vignette overlay */
+.warm-vignette {
+  box-shadow: inset 0 0 76px rgba(8, 6, 5, 0.72);
+}
+
+/* Unhurried page enter transition */
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: pageFadeIn 820ms var(--ease-couture) forwards;
+}
+
+/* Silky fade-and-scale modal entrance */
+@keyframes modalFadeScale {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.modal-enter {
+  animation: modalFadeScale 500ms var(--ease-couture) forwards;
+}
+
+/* Subtle horizontal marquee for press accolades and signature plates */
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 52s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* Ken Burns ultra-subtle zoom & pan capped at scale(1.03) for razor clarity */
+@keyframes kenBurnsA {
+  0% {
+    transform: scale(1.0) translate3d(0%, 0%, 0);
+  }
+  100% {
+    transform: scale(1.03) translate3d(-0.6%, -0.4%, 0);
+  }
+}
+
+@keyframes kenBurnsB {
+  0% {
+    transform: scale(1.03) translate3d(-0.5%, 0.3%, 0);
+  }
+  100% {
+    transform: scale(1.0) translate3d(0.5%, -0.3%, 0);
+  }
+}
+
+@keyframes heroTextRise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ken-burns-a {
+  animation: kenBurnsA 18s var(--ease-couture) forwards;
+}
+
+.ken-burns-b {
+  animation: kenBurnsB 18s var(--ease-couture) forwards;
+}
+
+.hero-stagger-1 {
+  animation: heroTextRise 900ms var(--ease-couture) 100ms both;
+}
+
+.hero-stagger-2 {
+  animation: heroTextRise 980ms var(--ease-couture) 220ms both;
+}
+
+.hero-stagger-3 {
+  animation: heroTextRise 1020ms var(--ease-couture) 340ms both;
+}
+
+.hero-stagger-4 {
+  animation: heroTextRise 1060ms var(--ease-couture) 460ms both;
+}
+
+/* Full-viewport vertical cinematic scroll snap applied only on Home */
+html.home-snap {
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+}
+
+.chapter-section {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* Staggered silk-weighted entrance reveals driven by IntersectionObserver */
+.chapter-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 960ms var(--ease-couture), transform 1020ms var(--ease-couture);
+}
+
+.chapter-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.chapter-delay-1 {
+  transition-delay: 120ms;
+}
+
+.chapter-delay-2 {
+  transition-delay: 240ms;
+}
+
+.chapter-delay-3 {
+  transition-delay: 360ms;
+}
+
+.chapter-delay-4 {
+  transition-delay: 480ms;
+}
+
+/* Hairline gold divider drawing softly outward from center on arrival */
+.cine-rule-draw {
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: opacity 720ms var(--ease-couture) 180ms, transform 980ms var(--ease-couture) 180ms;
+}
+
+.cine-rule-draw.is-visible {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+/* Smooth photo arrival settle strictly capped at scale(1.03) -> scale(1.0) */
+.cine-media-settle {
+  opacity: 0.6;
+  transform: scale(1.03);
+  transition: opacity 1050ms var(--ease-couture), transform 1120ms var(--ease-couture);
+}
+
+.cine-media-settle.is-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Gentle exit crossfade for departing full-screen chapters */
+.cine-chapter-stage {
+  transition: opacity 900ms var(--ease-couture), transform 1000ms var(--ease-couture);
+}
+
+.cine-chapter-stage.is-departing {
+  opacity: 0.42;
+  transform: translate3d(0, -16px, 0);
+}
+
+.cine-chapter-stage.is-current {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Streaming token cursor */
+@keyframes caretBlink {
+  0%, 45% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.typing-caret {
+  display: inline-block;
+  width: 5px;
+  height: 0.95em;
+  margin-left: 3px;
+  vertical-align: -2px;
+  background-color: #D6B270;
+  animation: caretBlink 900ms infinite;
+}
+
+/* Custom Minimalist 4px Espresso-Noir & Champagne Gold Scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0B0908;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #9A6B2F, #D6B270, #9A6B2F);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #F3E2BE;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .modal-enter,
+  .marquee-track,
+  .ken-burns-a,
+  .ken-burns-b,
+  .foil-gold-text,
+  .maison-ambient-glow,
+  .hero-stagger-1,
+  .hero-stagger-2,
+  .hero-stagger-3,
+  .hero-stagger-4,
+  .typing-caret {
+    animation: none;
+  }
+  .chapter-reveal,
+  .cine-rule-draw,
+  .cine-media-settle,
+  .cine-chapter-stage,
+  .cine-chapter-stage.is-departing {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  html,
+  html.home-snap {
+    scroll-behavior: auto;
+    scroll-snap-type: none;
+  }
+}
+
+/* ============================================================
+   SAVORÉ High-Drama Scattered Collage & Flying-Letter Intro
+   ============================================================ */
+@keyframes introCollageCycle {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(1.0);
+  }
+  18% {
+    opacity: var(--peak-opacity, 0.28);
+  }
+  58% {
+    opacity: var(--peak-opacity, 0.28);
+  }
+  84% {
+    opacity: 0;
+    transform: translate3d(var(--drift-x, 12px), var(--drift-y, -10px), 0) scale(1.03);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(1.0);
+  }
+}
+
+@keyframes introCrestPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.15) rotate(-8deg);
+    filter: blur(8px) drop-shadow(0 0 0 rgba(214, 178, 112, 0));
+  }
+  52% {
+    opacity: 1;
+    transform: scale(1.12) rotate(1.5deg);
+    filter: blur(0px) drop-shadow(0 0 42px rgba(243, 226, 190, 0.58));
+  }
+  74% {
+    opacity: 1;
+    transform: scale(0.97) rotate(-0.6deg);
+    filter: blur(0px) drop-shadow(0 0 28px rgba(214, 178, 112, 0.34));
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+    filter: blur(0px) drop-shadow(0 0 26px rgba(214, 178, 112, 0.22));
+  }
+}
+
+@keyframes introShockwave {
+  0% {
+    opacity: 0;
+    transform: scale(0.28);
+  }
+  20% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.15);
+  }
+}
+
+@keyframes introLetterFly {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--fx, 0px), var(--fy, -120px), 0) rotate(var(--fr, 0deg)) scale(var(--fs, 3.8));
+    filter: blur(4px);
+  }
+  55% {
+    opacity: 1;
+    filter: blur(0px);
+  }
+  86% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.96);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes introLetterGlint {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.25);
+  }
+  32% {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.6);
+  }
+}
+
+@keyframes introSheenSweep {
+  0% {
+    opacity: 0;
+    background-position: 140% 50%;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    background-position: -40% 50%;
+  }
+}
+
+@keyframes introDividerScale {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes introSubtitleFade {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes introBracketFade {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.intro-collage-frame {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation-name: introCollageCycle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.intro-crest-pop {
+  opacity: 0;
+  will-change: transform, opacity, filter;
+  animation: introCrestPop 1020ms cubic-bezier(0.22, 1, 0.36, 1) 80ms forwards;
+}
+
+.intro-shockwave-ring {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: introShockwave 980ms cubic-bezier(0.16, 1, 0.3, 1) 430ms forwards;
+}
+
+.intro-shockwave-ring-outer {
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: introShockwave 1180ms cubic-bezier(0.16, 1, 0.3, 1) 520ms forwards;
+}
+
+.intro-letter-fly {
+  opacity: 0;
+  will-change: transform, opacity, filter;
+  animation: introLetterFly 460ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.intro-letter-glint {
+  opacity: 0;
+  background: radial-gradient(circle, rgba(243, 226, 190, 0.62) 0%, rgba(214, 178, 112, 0.24) 38%, transparent 72%);
+  pointer-events: none;
+  animation: introLetterGlint 420ms ease-out forwards;
+}
+
+/* Single metallic antique-gold sheen sweeping across completed SAVORÈ (2.8s – 3.95s) */
+.intro-sheen-overlay {
+  background: linear-gradient(
+    108deg,
+    transparent 0%,
+    transparent 38%,
+    rgba(243, 226, 190, 0.94) 50%,
+    transparent 62%,
+    transparent 100%
+  );
+  background-size: 260% 100%;
+  background-position: 140% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  opacity: 0;
+  animation: introSheenSweep 1150ms var(--ease-couture) 2800ms forwards;
+}
+
+.intro-divider-expand-v3 {
+  opacity: 0;
+  transform-origin: center;
+  animation: introDividerScale 820ms var(--ease-couture) 2720ms forwards;
+}
+
+.intro-subtitle-reveal-v3 {
+  opacity: 0;
+  animation: introSubtitleFade 860ms var(--ease-couture) 2920ms forwards;
+}
+
+.intro-bracket-fade {
+  opacity: 0;
+  animation: introBracketFade 1000ms var(--ease-couture) 250ms forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-crest-pop,
+  .intro-letter-fly,
+  .intro-divider-expand-v3,
+  .intro-subtitle-reveal-v3,
+  .intro-bracket-fade {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    animation: none;
+  }
+  .intro-collage-frame {
+    opacity: 0.22;
+    transform: none;
+    animation: none;
+  }
+  .intro-shockwave-ring,
+  .intro-shockwave-ring-outer,
+  .intro-letter-glint,
+  .intro-sheen-overlay {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* Subtle date input icon coloring for Espresso-Noir background */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.84) sepia(0.32) saturate(0.95) hue-rotate(6deg);
+  cursor: pointer;
+}
