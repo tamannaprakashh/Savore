@@ -15,6 +15,7 @@ import { SafeImage } from '../components/SafeImage';
 import { LightboxModal } from '../components/LightboxModal';
 import { ViewDetailModal } from '../components/ViewDetailModal';
 import { cancelSmoothScroll, smoothScrollToElement } from '../utils/smoothScroll';
+import { AmbientMuteButton } from '../components/AmbientAudio';
 
 interface GalleryPageProps {
   onReserveView: (viewName: DiningViewName) => void;
@@ -151,14 +152,10 @@ export function GalleryPage({ onReserveView }: GalleryPageProps) {
   }, []);
 
   // Smooth vertical jump helper (marks scroll programmatic so manual-scroll listener won't pause auto-scroll)
-  const scrollToChapter = useCallback((index: number, keepAutoScroll: boolean) => {
+  const scrollToChapter = useCallback((index: number, _keepAutoScroll?: boolean) => {
     const clamped = ((index % DINING_VIEWS.length) + DINING_VIEWS.length) % DINING_VIEWS.length;
     const target = sectionRefs.current[clamped];
     if (!target) return;
-
-    if (!keepAutoScroll) {
-      setIsAutoScrollEnabled(false);
-    }
 
     isProgrammaticScrollRef.current = true;
     if (programmaticTimerRef.current) {
@@ -182,27 +179,10 @@ export function GalleryPage({ onReserveView }: GalleryPageProps) {
     });
   }, []);
 
-  // Smart Pause on manual wheel / touch drag so the screen never fights the user
-  useEffect(() => {
-    const pauseOnManualScroll = () => {
-      if (isProgrammaticScrollRef.current) return;
-      if (selectedView !== null || lightboxIndex !== null) return;
-      setIsAutoScrollEnabled((prev) => (prev ? false : prev));
-    };
-
-    window.addEventListener('wheel', pauseOnManualScroll, { passive: true });
-    window.addEventListener('touchmove', pauseOnManualScroll, { passive: true });
-    return () => {
-      window.removeEventListener('wheel', pauseOnManualScroll);
-      window.removeEventListener('touchmove', pauseOnManualScroll);
-    };
-  }, [selectedView, lightboxIndex]);
-
-  const isModalOpen = selectedView !== null || lightboxIndex !== null;
-
+  // Auto-scroll never pauses or turns off automatically — only the explicit toggle button changes it.
   // Synchronized horizontal 3-photo cycle (~3s each = ~9s) -> smooth vertical advance -> loop to 01
   useEffect(() => {
-    if (!isAutoScrollEnabled || isHoverPaused || isModalOpen) {
+    if (!isAutoScrollEnabled) {
       return;
     }
 
@@ -233,7 +213,7 @@ export function GalleryPage({ onReserveView }: GalleryPageProps) {
     }, TICK_MS);
 
     return () => window.clearInterval(timer);
-  }, [isAutoScrollEnabled, isHoverPaused, isModalOpen, activeChapter, scrollToChapter]);
+  }, [isAutoScrollEnabled, activeChapter, scrollToChapter]);
 
   // Reliable ON/OFF Auto-Scroll Toggle (zero one-way lockouts, immediately resets & resumes)
   const handleToggleAutoScroll = () => {
@@ -261,10 +241,9 @@ export function GalleryPage({ onReserveView }: GalleryPageProps) {
     });
   };
 
-  // Manual horizontal slide change pauses auto-scroll cleanly so it never fights the user
+  // Manual horizontal slide change resets countdown timer cleanly while keeping Auto-Scroll ON
   const handleSelectSlide = (chapterIdx: number, slideIdx: number) => {
     const wrapped = ((slideIdx % SLIDES_PER_VIEW) + SLIDES_PER_VIEW) % SLIDES_PER_VIEW;
-    setIsAutoScrollEnabled(false);
     elapsedRef.current = 0;
     setProgress(0);
     setChapterSlides((prev) => {
@@ -332,6 +311,8 @@ export function GalleryPage({ onReserveView }: GalleryPageProps) {
         <span className="hidden sm:inline-flex h-11 px-4 rounded-full items-center bg-[#0B0908]/86 border border-[#D6B270]/22 font-display text-[10px] tracking-[0.2em] text-[#F3E2BE] tabular-nums">
           {String(activeChapter + 1).padStart(2, '0')} / {String(DINING_VIEWS.length).padStart(2, '0')}
         </span>
+
+        <AmbientMuteButton variant="pill" />
       </div>
 
       {/* Minimal Right-Edge Vertical Progress Dots (01–06) */}

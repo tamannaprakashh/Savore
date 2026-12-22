@@ -19,6 +19,7 @@ import {
   hasSeenIntroThisSession,
   resetIntroSeen,
 } from './components/IntroSplash';
+import { AmbientAudioProvider, AmbientMuteButton } from './components/AmbientAudio';
 import { HomePage } from './pages/HomePage';
 import { AboutPage } from './pages/AboutPage';
 import { MenuPage } from './pages/MenuPage';
@@ -137,20 +138,20 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
-  // Full-screen executive portal hides public header/footer
-  if (route === 'admin') {
-    return (
-      <AdminPortal
-        reservations={reservations}
-        onExit={() => navigate('home')}
-      />
-    );
-  }
+  // Full-screen executive portal hides public header/footer while keeping global ambient audio mounted
+  const showFloatingMute = route === 'menu' || route === 'reserve' || route === 'contact';
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-[#0B0908] text-[#F7F2E8]">
-      <div className="maison-ambient-glow" aria-hidden="true" />
-      <div className="maison-film-grain" aria-hidden="true" />
+    <AmbientAudioProvider>
+      {route === 'admin' ? (
+        <AdminPortal
+          reservations={reservations}
+          onExit={() => navigate('home')}
+        />
+      ) : (
+        <div className="relative min-h-screen flex flex-col bg-[#0B0908] text-[#F7F2E8]">
+          <div className="maison-ambient-glow" aria-hidden="true" />
+          <div className="maison-film-grain" aria-hidden="true" />
 
       <div
         className={`relative z-10 flex flex-col min-h-screen transition-opacity duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
@@ -167,6 +168,7 @@ export default function App() {
               onInspectChef={setInspectedChef}
               onJumpToMenu={jumpToMenu}
               isConciergeOpen={isConciergeOpen}
+              introComplete={introState === 'done'}
             />
           )}
           {route === 'about' && (
@@ -229,13 +231,17 @@ export default function App() {
         onOpenChange={setIsConciergeOpen}
       />
 
-      {introState !== 'done' && (
-        <IntroSplash
-          key={introKey}
-          onExitStart={handleIntroExitStart}
-          onComplete={handleIntroComplete}
-        />
+          {showFloatingMute && <AmbientMuteButton variant="floating" />}
+
+          {introState !== 'done' && (
+            <IntroSplash
+              key={introKey}
+              onExitStart={handleIntroExitStart}
+              onComplete={handleIntroComplete}
+            />
+          )}
+        </div>
       )}
-    </div>
+    </AmbientAudioProvider>
   );
 }

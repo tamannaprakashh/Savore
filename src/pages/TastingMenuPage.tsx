@@ -3,6 +3,7 @@ import { ArrowRight, Pause, Play, Wine } from 'lucide-react';
 import { CLASSIC_TASTING_COURSES, VEG_TASTING_COURSES } from '../data/restaurantData';
 import { SafeImage } from '../components/SafeImage';
 import { cancelSmoothScroll, smoothScrollToElement } from '../utils/smoothScroll';
+import { AmbientMuteButton } from '../components/AmbientAudio';
 
 interface TastingMenuPageProps {
   onReserveChefsTable: () => void;
@@ -121,17 +122,13 @@ export function TastingMenuPage({
   }, [journey, resetProgress]);
 
   const scrollToChapter = useCallback(
-    (index: number, keepAutoScroll: boolean) => {
+    (index: number, _keepAutoScroll?: boolean) => {
       const clamped = ((index % totalChapters) + totalChapters) % totalChapters;
       const target = sectionRefs.current[clamped];
       if (!target) return;
 
       clearRaf();
       clearProgrammaticTimer();
-
-      if (!keepAutoScroll) {
-        setIsAutoScrollEnabled(false);
-      }
 
       isProgrammaticScrollRef.current = true;
       programmaticTimerRef.current = window.setTimeout(() => {
@@ -149,23 +146,8 @@ export function TastingMenuPage({
     [totalChapters, clearRaf, clearProgrammaticTimer, resetProgress]
   );
 
-  // Smart pause on manual scroll or touch drag
-  useEffect(() => {
-    const pauseOnManualScroll = () => {
-      if (isProgrammaticScrollRef.current || isModalOpen) return;
-      setIsAutoScrollEnabled((prev) => (prev ? false : prev));
-    };
-
-    window.addEventListener('wheel', pauseOnManualScroll, { passive: true });
-    window.addEventListener('touchmove', pauseOnManualScroll, { passive: true });
-    return () => {
-      window.removeEventListener('wheel', pauseOnManualScroll);
-      window.removeEventListener('touchmove', pauseOnManualScroll);
-    };
-  }, [isModalOpen]);
-
-  const isActivelyTicking =
-    isAutoScrollEnabled && !isHoverPaused && !isModalOpen && !isTabHidden;
+  // Auto-scroll never pauses or turns off automatically — only the explicit toggle button changes it.
+  const isActivelyTicking = isAutoScrollEnabled;
 
   // Frame-accurate 60fps requestAnimationFrame loop matching HomePage exactly
   useEffect(() => {
@@ -279,6 +261,8 @@ export function TastingMenuPage({
         <span className="hidden sm:inline-flex h-11 px-4 rounded-full items-center bg-[#0B0908]/86 border border-[#D6B270]/22 font-display text-[10px] tracking-[0.2em] text-[#F3E2BE] tabular-nums">
           {activeBadge}
         </span>
+
+        <AmbientMuteButton variant="pill" />
       </div>
 
       {/* Minimal Right-Edge Vertical Course Progress Dots */}

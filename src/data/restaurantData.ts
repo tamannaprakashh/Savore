@@ -17,7 +17,7 @@ export const ASSETS = {
   tastingScallop: './src/assets/images/dish_tasting_scallop_1797862252868.jpg?v=4k',
   heritageFeast: './src/assets/images/dish_heritage_feast_1797862253868.jpg?v=4k',
   goldDessert: './src/assets/images/dish_gold_dessert_1797862254402.jpg?v=4k',
-  elixirBar: './src/assets/images/elixir_smoked_bar_1797862254733.jpg?v=4k',
+  elixirBar: './assets/aistudio/E801BB9F-AAA7-475F-A350-9EE3CFFC5EA9_a7782f2c.jpeg',
   burrataChaat: './src/assets/images/dish_burrata_chaat_1797863208235.jpg?v=4k',
   lambShank: './src/assets/images/dish_lamb_shank_1797863208169.jpg?v=4k',
   lobsterMoilee: './src/assets/images/dish_lobster_moilee_1797863207323.jpg?v=4k',
@@ -28,7 +28,7 @@ export const ASSETS = {
   chefNadia: './src/assets/images/chef_nadia_moreau_1797870327802.jpg?v=4k',
   chefMatteo: './src/assets/images/chef_matteo_conti_1797870328656.jpg?v=4k',
   sommelierElena: './src/assets/images/sommelier_elena_vance_1797870325537.jpg?v=4k',
-  teamGroup: './src/assets/images/culinary_team_group_1797936977405.jpg?v=4k',
+  teamGroup: './assets/aistudio/469DED00-E12A-445A-A650-B25A27DC4E3B_b94185f1.jpeg',
   viewTerrace: './src/assets/images/view_starlight_terrace_1797870326873.jpg?v=4k',
   viewConservatory: './src/assets/images/view_glass_conservatory_1797870330076.jpg?v=4k',
   viewWineVault: './src/assets/images/gallery_wine_vault_1797871776534.jpg?v=4k',
@@ -99,8 +99,8 @@ export const DISHES: Dish[] = [
     price: 29,
     dietary: ['Vegan', 'Signature'],
     primaryDiet: 'Vegan',
-    image: ASSETS.heritageFeast,
-    imagePosition: '28% 72%',
+    image: './src/assets/images/dish_truffle_galouti_brioche_1797938457739.jpg?v=4k',
+    imagePosition: 'center center',
     shortNote: 'Kashmiri morels, black winter truffle, clove smoke, toasted saffron brioche.',
     story:
       'Originally fashioned in Lucknow courts to melt without a bite. We fold wild Himalayan morels with thirty-two roasted whole spices and smoke them over clove embers atop delicately crisp saffron bread.',
@@ -118,7 +118,7 @@ export const DISHES: Dish[] = [
     price: 22,
     dietary: ['Vegan'],
     primaryDiet: 'Vegan',
-    image: ASSETS.lambShank,
+    image: './src/assets/images/dish_lotus_crisps_1797938457381.jpg?v=4k',
     imagePosition: '62% 72%',
     shortNote: 'Paper-thin nadru lotus crisps, honey-free chili jaggery lacquer, toasted sesame.',
     story:
@@ -137,7 +137,7 @@ export const DISHES: Dish[] = [
     price: 33,
     dietary: ['Non-Veg'],
     primaryDiet: 'Non-Veg',
-    image: ASSETS.tastingScallop,
+    image: './src/assets/images/dish_scallop_crudo_1797938457042.jpg?v=4k',
     imagePosition: '42% 46%',
     shortNote: 'Cold-smoked raw scallop, roasted green chili agua fresca, curry leaf oil.',
     story:
@@ -156,7 +156,7 @@ export const DISHES: Dish[] = [
     price: 24,
     dietary: ['Veg'],
     primaryDiet: 'Veg',
-    image: ASSETS.burrataChaat,
+    image: './src/assets/images/dish_kale_fig_tartlets_1797938455779.jpg?v=4k',
     imagePosition: '70% 35%',
     shortNote: 'Spiced chickpea pastry shells, roasted mission fig, whipped hung curd, pistachio.',
     story:
@@ -215,7 +215,7 @@ export const DISHES: Dish[] = [
     price: 42,
     dietary: ['Veg'],
     primaryDiet: 'Veg',
-    image: ASSETS.heritageFeast,
+    image: './src/assets/images/dish_morel_kebab_1797938458677.jpg?v=4k',
     imagePosition: '38% 66%',
     shortNote: 'Hand-stuffed wild morels, roasted chilgoza pine nuts, cardamom cream, mint ash.',
     story:
@@ -234,7 +234,7 @@ export const DISHES: Dish[] = [
     price: 45,
     dietary: ['Non-Veg'],
     primaryDiet: 'Non-Veg',
-    image: ASSETS.tandoorLamb,
+    image: './src/assets/images/dish_duck_seekh_1797938491413.jpg?v=4k',
     imagePosition: '56% 36%',
     shortNote: 'Dry-aged duck skewer, cracked Tellicherry pepper, spiced black plum lacquer.',
     story:
@@ -253,7 +253,7 @@ export const DISHES: Dish[] = [
     price: 36,
     dietary: ['Veg', 'Signature'],
     primaryDiet: 'Veg',
-    image: ASSETS.heritageFeast,
+    image: './src/assets/images/dish_paneer_roulade_1797938491605.jpg?v=4k',
     imagePosition: '82% 72%',
     shortNote: 'House-pressed jersey paneer, emerald herb pistachio farce, charred onion, mint chutney.',
     story:
@@ -272,7 +272,7 @@ export const DISHES: Dish[] = [
     price: 54,
     dietary: ['Non-Veg'],
     primaryDiet: 'Non-Veg',
-    image: ASSETS.lobsterMoilee,
+    image: './src/assets/images/dish_ember_sea_bass_1797938491759.jpg?v=4k',
     imagePosition: '48% 42%',
     shortNote: 'Banana-leaf wrapped coastal sea bass, charred lemongrass, mustard seed emulsion.',
     story:
@@ -331,7 +331,7 @@ export const DISHES: Dish[] = [
     price: 42,
     dietary: ['Veg'],
     primaryDiet: 'Veg',
-    image: ASSETS.heritageFeast,
+    image: './src/assets/images/dish_mushroom_korma_1797938525613.jpg?v=4k',
     imagePosition: '58% 60%',
     shortNote: 'Foraged chanterelles & maitake, blanched almond velouté, shaved black truffle, mace.',
     story:
@@ -350,7 +350,7 @@ export const DISHES: Dish[] = [
     price: 54,
     dietary: ['Non-Veg'],
     primaryDiet: 'Non-Veg',
-    image: ASSETS.lambShank,
+    image: './src/assets/images/dish_rogan_josh_1797938494632.jpg?v=4k',
     imagePosition: '36% 48%',
     shortNote: 'Braised shoulder of lamb, rattan jot crimson oil, fennel ginger gravy, saffron rice.',
     story:
@@ -369,7 +369,7 @@ export const DISHES: Dish[] = [
     price: 39,
     dietary: ['Vegan'],
     primaryDiet: 'Vegan',
-    image: ASSETS.heritageFeast,
+    image: './src/assets/images/dish_jackfruit_biryani_1797938528862.jpg?v=4k',
     imagePosition: '50% 42%',
     shortNote: 'Aged Himalayan basmati, charred young jackfruit, Kannauj rose water, crispy birista.',
     story:
@@ -388,7 +388,7 @@ export const DISHES: Dish[] = [
     price: 64,
     dietary: ['Non-Veg'],
     primaryDiet: 'Non-Veg',
-    image: ASSETS.tandoorLamb,
+    image: './src/assets/images/dish_short_rib_nihari_1797938494910.jpg?v=4k',
     imagePosition: '48% 58%',
     shortNote: '18-hour wagyu short rib, roasted marrow jus, crisp ginger julienne, lime leaf.',
     story:
@@ -428,7 +428,7 @@ export const DISHES: Dish[] = [
     price: 16,
     dietary: ['Veg'],
     primaryDiet: 'Veg',
-    image: ASSETS.breadsSides,
+    image: './src/assets/images/dish_ghee_bakarkhani_1797938529834.jpg?v=4k',
     imagePosition: '62% 24%',
     shortNote: 'Multi-layered crisp flaky flatbread brushed with oak-smoked saffron ghee & poppy seed.',
     story:
@@ -447,7 +447,7 @@ export const DISHES: Dish[] = [
     price: 14,
     dietary: ['Vegan'],
     primaryDiet: 'Vegan',
-    image: ASSETS.heritageFeast,
+    image: './src/assets/images/dish_saffron_roomali_1797938528517.jpg?v=4k',
     imagePosition: '62% 30%',
     shortNote: 'Handkerchief-thin stretched bread baked over an inverted cast-iron dome with saffron mist.',
     story:
@@ -466,7 +466,7 @@ export const DISHES: Dish[] = [
     price: 18,
     dietary: ['Vegan'],
     primaryDiet: 'Vegan',
-    image: ASSETS.breadsSides,
+    image: './src/assets/images/dish_charred_broccolini_1797938531035.jpg?v=4k',
     imagePosition: '76% 70%',
     shortNote: 'Blistered tenderstem broccolini, toasted sesame-chili oil, crisp garlic chips.',
     story:
@@ -487,7 +487,7 @@ export const DISHES: Dish[] = [
     price: 25,
     dietary: ['Veg', 'Signature'],
     primaryDiet: 'Veg',
-    image: ASSETS.poachedPear,
+    image: './src/assets/images/dish_cardamom_millefeuille_1797938563627.jpg?v=4k',
     imagePosition: '68% 48%',
     shortNote: 'Caramelized puff pastry layers, green cardamom diplomat cream, pistachio dust, gold leaf.',
     story:
@@ -506,7 +506,7 @@ export const DISHES: Dish[] = [
     price: 22,
     dietary: ['Veg'],
     primaryDiet: 'Veg',
-    image: ASSETS.goldDessert,
+    image: './src/assets/images/dish_fig_pistachio_kulfi_1797938566954.jpg?v=4k',
     imagePosition: '68% 66%',
     shortNote: 'Dense slow-reduced saffron-pistachio kulfi, ember-blistered black mission figs, rose.',
     story:
@@ -584,7 +584,7 @@ export const DISHES: Dish[] = [
     price: 21,
     dietary: ['Vegan'],
     primaryDiet: 'Vegan',
-    image: ASSETS.elixirBar,
+    image: './src/assets/images/elixir_gin_fizz_1797938567470.jpg?v=4k',
     imagePosition: '42% 35%',
     shortNote: 'Indian botanical gin, clarified cardamom-yuzu cordial, earthy wild vetiver mist.',
     story:
@@ -603,7 +603,7 @@ export const DISHES: Dish[] = [
     price: 22,
     dietary: ['Vegan'],
     primaryDiet: 'Vegan',
-    image: ASSETS.elixirBar,
+    image: './src/assets/images/elixir_espresso_martini_1797938564608.jpg?v=4k',
     imagePosition: '62% 52%',
     shortNote: 'Single-estate cold brew espresso, saffron-almond kahwa syrup, vodka, charred cinnamon.',
     story:
@@ -622,7 +622,7 @@ export const DISHES: Dish[] = [
     price: 16,
     dietary: ['Vegan'],
     primaryDiet: 'Vegan',
-    image: ASSETS.elixirBar,
+    image: './src/assets/images/elixir_hibiscus_rosehip_1797938567508.jpg?v=4k',
     imagePosition: '50% 66%',
     shortNote: 'Cold-steeped hibiscus petals, wild rosehip, damask rose mist, star anise smoke.',
     story:

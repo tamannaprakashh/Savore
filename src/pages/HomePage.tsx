@@ -13,6 +13,7 @@ import { ASSETS, CULINARY_MASTERS, DISHES, PRESS_ACCOLADES } from '../data/resta
 import { ChefProfile, Dish, MenuCategory, PageRoute } from '../types';
 import { getRestaurantOpenStatus } from '../utils/storage';
 import { cancelSmoothScroll, smoothScrollToElement } from '../utils/smoothScroll';
+import { AmbientMuteButton } from '../components/AmbientAudio';
 
 interface HomePageProps {
   onNavigate: (route: PageRoute) => void;
@@ -20,6 +21,7 @@ interface HomePageProps {
   onInspectChef: (chef: ChefProfile) => void;
   onJumpToMenu: (options: { category?: MenuCategory; dietary?: 'All' | 'Signature' }) => void;
   isConciergeOpen: boolean;
+  introComplete?: boolean;
 }
 
 const CHAPTER_COUNT = 5;
@@ -84,9 +86,7 @@ const HERO_SLIDES: HeroHorizontalSlide[] = [
     subtitle:
       'Smoked saffron spirits and botanical elixirs poured in frosted crystal beneath antique brass pendants.',
     image: ASSETS.elixirBar,
-    imagePosition: '82% center',
-    shiftSide: 'right',
-    shiftAmount: '22%',
+    imagePosition: '76% center',
     kenBurns: 'ken-burns-a',
   },
 ];
@@ -246,6 +246,7 @@ export function HomePage({
   onInspectChef,
   onJumpToMenu,
   isConciergeOpen,
+  introComplete = true,
 }: HomePageProps) {
   // Primary master toggle — ONLY changed when clicking the Auto-Scroll ON/OFF button
   const [isAutoScrollEnabled, setIsAutoScrollEnabled] = useState(true);
@@ -391,39 +392,11 @@ export function HomePage({
     return () => observer.disconnect();
   }, [resetProgress]);
 
-  useEffect(() => {
-    const triggerTempPause = () => {
-      if (isProgrammaticScrollRef.current || !isAutoScrollEnabled) return;
-      clearManualResumeTimer();
-      setIsManualTempPaused(true);
-      manualResumeTimerRef.current = window.setTimeout(() => {
-        setIsManualTempPaused(false);
-        lastTickRef.current = null;
-      }, MANUAL_SCROLL_RESUME_MS);
-    };
-
-    const onKeyScroll = (e: KeyboardEvent) => {
-      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space'].includes(e.code)) {
-        triggerTempPause();
-      }
-    };
-
-    window.addEventListener('wheel', triggerTempPause, { passive: true });
-    window.addEventListener('touchmove', triggerTempPause, { passive: true });
-    window.addEventListener('keydown', onKeyScroll);
-
-    return () => {
-      window.removeEventListener('wheel', triggerTempPause);
-      window.removeEventListener('touchmove', triggerTempPause);
-      window.removeEventListener('keydown', onKeyScroll);
-    };
-  }, [isAutoScrollEnabled, clearManualResumeTimer]);
-
+  // Auto-scroll never pauses or turns off automatically — only the explicit toggle button changes it.
+  // Manual scrolls simply let the guest navigate; IntersectionObserver resets the bar cleanly at 0%.
   const handleToggleAutoScroll = useCallback(() => {
     clearRaf();
     clearManualResumeTimer();
-    setIsManualTempPaused(false);
-    setIsHoverPaused(false);
 
     setIsAutoScrollEnabled((prev) => {
       const next = !prev;
@@ -436,10 +409,18 @@ export function HomePage({
     });
   }, [clearRaf, clearManualResumeTimer]);
 
-  const isUserTemporarilyPaused =
-    isHoverPaused || isManualTempPaused || isTabHidden || isConciergeOpen;
+  // While the intro splash screen is visible/exiting, keep Home locked on Slide 1 at 0% progress
+  useEffect(() => {
+    if (!introComplete) {
+      clearRaf();
+      resetProgress();
+      setActiveChapter(0);
+      setHeroSlide(0);
+    }
+  }, [introComplete, clearRaf, resetProgress]);
 
-  const isActivelyTicking = isAutoScrollEnabled && !isUserTemporarilyPaused;
+  const isUserTemporarilyPaused = false;
+  const isActivelyTicking = isAutoScrollEnabled && introComplete;
 
   useEffect(() => {
     clearRaf();
@@ -486,11 +467,8 @@ export function HomePage({
     };
   }, [isActivelyTicking, activeChapter, heroSlide, scrollToChapter, clearRaf]);
 
-  // Apply ONLY to content elements — NEVER to the Auto-Scroll toggle itself
-  const pauseOnHoverProps = {
-    onMouseEnter: () => setIsHoverPaused(true),
-    onMouseLeave: () => setIsHoverPaused(false),
-  };
+  // Hover never pauses auto-scroll; keep empty spread for minimal diff across existing JSX
+  const pauseOnHoverProps: Record<string, never> = {};
 
   const revealed = (idx: number) => (visibleSet.has(idx) ? 'is-visible' : '');
 
@@ -589,6 +567,10 @@ export function HomePage({
             {' '}· {CHAPTER_META[activeChapter].short}
           </span>
         </span>
+
+        <span className="h-3.5 w-px bg-[#D6B270]/25" aria-hidden="true" />
+
+        <AmbientMuteButton variant="inline" />
       </div>
 
       {/* ================= CHAPTER 01: SAVORÉ (WITH HORIZONTAL AUTO-SLIDE REEL) ================= */}

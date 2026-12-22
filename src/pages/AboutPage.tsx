@@ -4,6 +4,7 @@ import { ASSETS, CULINARY_MASTERS, MILESTONES } from '../data/restaurantData';
 import { ChefProfile, PageRoute } from '../types';
 import { SafeImage } from '../components/SafeImage';
 import { cancelSmoothScroll, smoothScrollToElement } from '../utils/smoothScroll';
+import { AmbientMuteButton } from '../components/AmbientAudio';
 
 interface AboutPageProps {
   onNavigate: (route: PageRoute) => void;
@@ -213,17 +214,13 @@ export function AboutPage({
   }, [slides.length, resetProgress]);
 
   const scrollToSlide = useCallback(
-    (index: number, keepAutoScroll: boolean) => {
+    (index: number, _keepAutoScroll?: boolean) => {
       const clamped = ((index % slides.length) + slides.length) % slides.length;
       const target = sectionRefs.current[clamped];
       if (!target) return;
 
       clearRaf();
       clearProgrammaticTimer();
-
-      if (!keepAutoScroll) {
-        setIsAutoScrollEnabled(false);
-      }
 
       isProgrammaticScrollRef.current = true;
       programmaticTimerRef.current = window.setTimeout(() => {
@@ -241,23 +238,8 @@ export function AboutPage({
     [slides.length, clearRaf, clearProgrammaticTimer, resetProgress]
   );
 
-  // Smart pause on manual wheel or touch scroll so auto-scroll never fights the guest
-  useEffect(() => {
-    const pauseOnManualScroll = () => {
-      if (isProgrammaticScrollRef.current || isModalOpen) return;
-      setIsAutoScrollEnabled((prev) => (prev ? false : prev));
-    };
-
-    window.addEventListener('wheel', pauseOnManualScroll, { passive: true });
-    window.addEventListener('touchmove', pauseOnManualScroll, { passive: true });
-    return () => {
-      window.removeEventListener('wheel', pauseOnManualScroll);
-      window.removeEventListener('touchmove', pauseOnManualScroll);
-    };
-  }, [isModalOpen]);
-
-  const isActivelyTicking =
-    isAutoScrollEnabled && !isHoverPaused && !isModalOpen && !isTabHidden;
+  // Auto-scroll never pauses or turns off automatically — only the explicit toggle button changes it.
+  const isActivelyTicking = isAutoScrollEnabled;
 
   // Frame-accurate 60fps requestAnimationFrame sequence:
   // Meet the Culinary Team -> Chef 1..4 -> Chapter 3 (hold) -> Key Milestones 2019..2026 -> loop
@@ -367,6 +349,8 @@ export function AboutPage({
         <span className="hidden sm:inline-flex h-11 px-4 rounded-full items-center bg-[#0B0908]/86 border border-[#D6B270]/22 font-display text-[10px] tracking-[0.2em] text-[#F3E2BE] tabular-nums">
           {activeMeta.badge}
         </span>
+
+        <AmbientMuteButton variant="pill" />
       </div>
 
       {/* Minimal Right-Edge Vertical Progress Dots */}
@@ -430,14 +414,23 @@ export function AboutPage({
               className="relative min-h-screen w-full flex items-center overflow-hidden bg-[#0B0908] border-b border-[#D6B270]/16 pt-20 pb-20"
             >
               <div className={`absolute inset-0 z-0 overflow-hidden cine-media-settle ${rev}`}>
-                <SafeImage
+                <img
                   src={ASSETS.teamGroup}
-                  alt="All four culinary masters of Savoré gathered inside the candlelit open kitchen"
-                  objectPosition="72% 20%"
+                  alt=""
+                  aria-hidden="true"
                   loading="eager"
-                  fetchPriority="high"
-                  className="w-full h-full object-cover"
+                  className="hidden md:block absolute inset-0 w-full h-full object-cover scale-110 blur-[26px] opacity-38 brightness-[0.42] pointer-events-none"
                 />
+                <div className="absolute inset-y-0 right-0 w-full md:w-[70%] lg:w-[66%] overflow-hidden focal-mask-right">
+                  <SafeImage
+                    src={ASSETS.teamGroup}
+                    alt="All four culinary masters of Savoré gathered inside the candlelit open kitchen"
+                    objectPosition="50% 22%"
+                    loading="eager"
+                    fetchPriority="high"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
                 <div className="absolute inset-0 scrim-left pointer-events-none" />
                 <div className="absolute inset-x-0 bottom-0 h-32 scrim-bottom-tight pointer-events-none" />
               </div>
@@ -446,7 +439,7 @@ export function AboutPage({
                 className={`relative z-10 w-full max-w-[1440px] mx-auto px-8 md:px-14 lg:px-20 pb-8 ${stageClass(idx)}`}
               >
                 <div
-                  className="max-w-md lg:max-w-[40%] space-y-5"
+                  className="max-w-md lg:max-w-[34%] space-y-5"
                   onMouseEnter={() => {
                     if (activeSlide === idx) setIsHoverPaused(true);
                   }}
@@ -596,10 +589,7 @@ export function AboutPage({
 
                     <button
                       type="button"
-                      onClick={() => {
-                        setIsAutoScrollEnabled(false);
-                        onInspectChef(chef);
-                      }}
+                      onClick={() => onInspectChef(chef)}
                       className="relative z-20 btn-editorial-outline px-6 py-3 text-[9.5px] inline-flex items-center gap-2.5 cursor-pointer whitespace-nowrap"
                     >
                       <span>Read Full Portrait</span>
