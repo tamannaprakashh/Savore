@@ -229,15 +229,28 @@ export function CinematicHero({ onNavigate, onJumpToMenu }: CinematicHeroProps) 
               transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
             }}
           >
-            {/* Always-ready Ken Burns animated photography fallback layer */}
-            <div className="absolute inset-0 overflow-hidden">
+            {/* Soft full-bleed ambient echo so candlelight/bokeh flows seamlessly behind left text */}
+            <img
+              src={chapter.image}
+              alt=""
+              aria-hidden="true"
+              loading={idx === 0 ? 'eager' : 'lazy'}
+              referrerPolicy="no-referrer"
+              className="hidden md:block absolute inset-0 w-full h-full object-cover scale-110 blur-[22px] opacity-45 brightness-[0.55] pointer-events-none"
+            />
+
+            {/* Always-ready Ken Burns animated photography layer, shifted cleanly into open right zone */}
+            <div
+              className="absolute inset-0 overflow-hidden focal-shift-right focal-mask-right"
+              style={{ ['--focal-shift' as string]: '20%' }}
+            >
               <img
                 key={isActive ? `${chapter.id}-active` : chapter.id}
                 src={chapter.image}
                 alt={chapter.label}
                 loading={idx === 0 ? 'eager' : 'lazy'}
                 referrerPolicy="no-referrer"
-                className={`w-full h-full object-cover ${
+                className={`w-full h-full object-cover object-[78%_center] ${
                   isActive && isPlaying ? chapter.kenBurns : ''
                 }`}
               />
@@ -245,52 +258,57 @@ export function CinematicHero({ onNavigate, onJumpToMenu }: CinematicHeroProps) 
 
             {/* Optional live muted MP4 video layer fading cleanly in when buffered */}
             {!failed && (
-              <video
-                ref={(el) => {
-                  videoRefs.current[idx] = el;
-                }}
-                src={chapter.videoUrl}
-                muted
-                playsInline
-                preload="auto"
-                onCanPlay={() =>
-                  setVideoReady((prev) => ({ ...prev, [chapter.id]: true }))
-                }
-                onError={() =>
-                  setVideoFailed((prev) => ({ ...prev, [chapter.id]: true }))
-                }
-                onEnded={() => {
-                  if (idx === activeIndex && isPlaying) {
-                    advanceToNext();
+              <div
+                className="absolute inset-0 overflow-hidden focal-shift-right focal-mask-right"
+                style={{ ['--focal-shift' as string]: '20%' }}
+              >
+                <video
+                  ref={(el) => {
+                    videoRefs.current[idx] = el;
+                  }}
+                  src={chapter.videoUrl}
+                  muted
+                  playsInline
+                  preload="auto"
+                  onCanPlay={() =>
+                    setVideoReady((prev) => ({ ...prev, [chapter.id]: true }))
                   }
-                }}
-                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
-                  ready ? 'opacity-100' : 'opacity-0'
-                }`}
-              />
+                  onError={() =>
+                    setVideoFailed((prev) => ({ ...prev, [chapter.id]: true }))
+                  }
+                  onEnded={() => {
+                    if (idx === activeIndex && isPlaying) {
+                      advanceToNext();
+                    }
+                  }}
+                  className={`w-full h-full object-cover object-[78%_center] transition-opacity duration-700 ${
+                    ready ? 'opacity-100' : 'opacity-0'
+                  }`}
+                />
+              </div>
             )}
           </div>
         );
       })}
 
-      {/* Measured contrast scrims */}
-      <div className="absolute inset-0 z-10 bg-gradient-to-t from-[#0B0D0C] via-[#0B0D0C]/52 to-[#0B0D0C]/40 pointer-events-none" />
-      <div className="absolute inset-0 z-10 bg-gradient-to-r from-[#0B0D0C]/88 via-[#0B0D0C]/42 to-transparent pointer-events-none" />
+      {/* Scoped directional gradient scrim — dark only behind left text column */}
+      <div className="absolute inset-0 z-10 scrim-left pointer-events-none" />
+      <div className="absolute inset-x-0 bottom-0 h-28 z-10 scrim-bottom-tight pointer-events-none" />
 
       {/* Active Chapter Editorial Copy */}
-      <div className="relative z-20 w-full max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-12 pt-36 pb-28 lg:pb-24">
-        <div key={activeChapter.id} className="max-w-2xl space-y-6">
-          <p className="hero-stagger-1 text-xs tracking-[0.22em] text-[#D4AF37]">
+      <div className="relative z-20 w-full max-w-[1440px] mx-auto px-8 md:px-14 lg:px-20 pt-36 pb-28 lg:pb-24">
+        <div key={activeChapter.id} className="max-w-md lg:max-w-[42%] space-y-6">
+          <p className="hero-stagger-1 text-xs tracking-[0.22em] text-[#D4AF37] text-over-photo">
             {activeChapter.eyebrow}
           </p>
 
-          <h1 className="hero-stagger-2 font-serif text-[clamp(2.9rem,6vw,5.4rem)] font-medium leading-[1.03] tracking-[0.01em] text-[#F4EFE6]">
+          <h1 className="hero-stagger-2 font-serif text-[clamp(2.7rem,4.9vw,4.6rem)] font-medium leading-[1.03] tracking-[0.01em] text-[#F4EFE6] text-over-photo">
             {activeChapter.headlineLine1}
             <br />
             <span className="italic text-[#E5C76B]">{activeChapter.headlineAccent}</span>
           </h1>
 
-          <p className="hero-stagger-3 text-base sm:text-lg text-[#F4EFE6]/84 leading-relaxed max-w-lg font-light">
+          <p className="hero-stagger-3 text-base sm:text-lg text-[#F4EFE6]/90 leading-relaxed max-w-md font-light text-over-photo">
             {activeChapter.description}
           </p>
 

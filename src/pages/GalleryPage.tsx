@@ -66,7 +66,7 @@ export function GalleryPage({ onReserveView }: GalleryPageProps) {
             alt: `${view.name} — wide establishing interior view at Savoré`,
             angle: 'Wide Establishing View',
             title: view.name,
-            imagePosition: 'center center',
+            imagePosition: '76% center',
           },
           {
             id: `${view.id}-hero-angle`,
@@ -431,14 +431,14 @@ export function GalleryPage({ onReserveView }: GalleryPageProps) {
               </div>
             </div>
 
-            {/* Subtle Left & Bottom Edge Vignette — keeps center & right architecture tack-sharp */}
+            {/* Scoped directional scrim — dark ONLY behind bottom-left text & bottom strip */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[#0B0908]/86 via-transparent to-[#0B0908]/36"
+              className="pointer-events-none absolute inset-0 z-10 scrim-left"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-r from-[#0B0908]/58 via-transparent to-transparent"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-[46%] z-10 scrim-bottom"
             />
 
             {/* Top Subtle Header Line (Active Photo Angle + Manual Horizontal Arrows) */}
@@ -474,22 +474,22 @@ export function GalleryPage({ onReserveView }: GalleryPageProps) {
             </div>
 
             {/* Bottom Overlay / Details Strip — pinned on dedicated GPU layer so title NEVER disappears or lags */}
-            <div className="absolute bottom-0 left-0 right-0 z-30 pb-24 sm:pb-[6.25rem] pt-10 px-6 sm:px-10 lg:px-14 isolate [transform:translateZ(0)]">
+            <div className="absolute bottom-0 left-0 right-0 z-30 pb-24 sm:pb-[6.25rem] pt-10 px-8 md:px-14 lg:px-20 isolate [transform:translateZ(0)]">
               <div className="max-w-[1440px] mx-auto flex flex-col lg:flex-row lg:items-end justify-between gap-7">
                 {/* Left Editorial Identity */}
-                <div className="space-y-3.5 max-w-2xl">
+                <div className="space-y-3.5 max-w-md lg:max-w-[42%]">
                   <div className="flex flex-wrap items-center gap-2.5 min-h-[18px]">
-                    <span className="font-label text-[9px] text-[#D6B270]">
+                    <span className="font-label text-[9px] text-[#D6B270] text-over-photo">
                       {view.accentLabel}
                     </span>
                     <span className="text-[#D6B270]/45" aria-hidden="true">·</span>
-                    <span className="font-label text-[9px] text-[#BFB5A4]">
+                    <span className="font-label text-[9px] text-[#E6DEC8]/90 text-over-photo">
                       {slides[currentSlide]?.title}
                     </span>
                   </div>
 
                   {/* Permanent Title — never tied to slide transition opacity/key */}
-                  <h2 className="font-script text-[clamp(3rem,6vw,5.2rem)] leading-[1.18] text-[#F3E2BE] [text-shadow:0_4px_24px_rgba(8,6,5,0.8)]">
+                  <h2 className="font-script text-[clamp(2.9rem,5.2vw,4.6rem)] leading-[1.18] text-[#F3E2BE] text-over-photo">
                     {view.name}
                   </h2>
 
@@ -500,7 +500,7 @@ export function GalleryPage({ onReserveView }: GalleryPageProps) {
                     }`}
                   />
 
-                  <p className="font-body italic text-[18px] sm:text-[21px] text-[#F7F2E8]/92 leading-[1.52] max-w-xl [text-shadow:0_2px_16px_rgba(8,6,5,0.75)]">
+                  <p className="font-body italic text-[18px] sm:text-[20px] text-[#F7F2E8]/94 leading-[1.52] max-w-lg text-over-photo">
                     {view.teaser}
                   </p>
 
@@ -566,21 +566,21 @@ export function GalleryPage({ onReserveView }: GalleryPageProps) {
                   </div>
 
                   {/* Two Crisp Action Buttons */}
-                  <div className="flex flex-wrap items-center gap-3">
+                  <div className="relative z-20 flex flex-wrap items-center gap-3 pointer-events-auto">
                     <button
                       type="button"
                       onClick={() => {
                         setSelectedView(view);
                         setLightboxIndex(null);
                       }}
-                      className="btn-editorial-outline px-6 py-3.5 text-[10px] inline-flex items-center gap-2.5 cursor-pointer whitespace-nowrap"
+                      className="relative z-20 btn-editorial-outline px-6 py-3.5 text-[10px] inline-flex items-center gap-2.5 cursor-pointer whitespace-nowrap"
                     >
                       <span>Explore 6 Photos &amp; Details</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => onReserveView(view.name)}
-                      className="gold-glow-btn px-7 py-3.5 text-[10px] inline-flex items-center gap-2.5 cursor-pointer whitespace-nowrap"
+                      className="relative z-20 gold-glow-btn px-7 py-3.5 text-[10px] inline-flex items-center gap-2.5 cursor-pointer whitespace-nowrap"
                     >
                       <span>Reserve a Table Here</span>
                       <ArrowRight className="w-3.5 h-3.5 stroke-[1.35]" />
@@ -596,6 +596,7 @@ export function GalleryPage({ onReserveView }: GalleryPageProps) {
       {/* Full View Detail Modal (All 6 Distinct Non-Food Photos + Editorial Specs) */}
       <ViewDetailModal
         view={selectedView}
+        suppressEsc={lightboxIndex !== null}
         onClose={() => {
           setSelectedView(null);
           setLightboxIndex(null);
@@ -606,11 +607,12 @@ export function GalleryPage({ onReserveView }: GalleryPageProps) {
         onReserveView={onReserveView}
       />
 
-      {/* Full-Screen Lightbox Viewer with Counter & Angle Caption */}
+      {/* Full-Screen Lightbox Viewer with Counter, 1–6 Thumbnails & Angle Caption */}
       <LightboxModal
         items={lightboxItems}
         activeIndex={lightboxIndex}
         onClose={() => setLightboxIndex(null)}
+        onSelectIndex={(idx) => setLightboxIndex(idx)}
         onPrev={() =>
           setLightboxIndex((prev) =>
             prev === null ? null : (prev - 1 + lightboxItems.length) % lightboxItems.length

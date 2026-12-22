@@ -43,11 +43,18 @@ export function Navbar({ currentRoute, onNavigate, onBack }: NavbarProps) {
 
   return (
     <>
+      {/* Subtle 120px top-down scrim protecting fixed navigation links over bright photography */}
+      <div
+        aria-hidden="true"
+        className={`fixed top-0 left-0 right-0 h-[120px] z-30 pointer-events-none scrim-top-nav transition-opacity duration-700 ${
+          scrolled || currentRoute !== 'home' ? 'opacity-0' : 'opacity-100'
+        }`}
+      />
       <header
         className={`fixed top-0 left-0 right-0 z-40 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           scrolled || currentRoute !== 'home'
             ? 'bg-[#0B0908]/88 backdrop-blur-xl border-b border-[#D6B270]/22 shadow-[0_14px_38px_rgba(0,0,0,0.52)]'
-            : 'bg-gradient-to-b from-[#0B0908]/72 via-[#0B0908]/20 to-transparent border-b border-transparent'
+            : 'bg-transparent border-b border-transparent'
         }`}
       >
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 h-20 flex items-center justify-between gap-6">
@@ -67,7 +74,7 @@ export function Navbar({ currentRoute, onNavigate, onBack }: NavbarProps) {
             <button
               type="button"
               onClick={() => handleLinkClick('home')}
-              className="group inline-flex items-center gap-3.5 whitespace-nowrap shrink-0 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#D6B270]"
+              className="group inline-flex items-center gap-3.5 whitespace-nowrap shrink-0 cursor-pointer foil-over-photo focus:outline-none focus-visible:ring-1 focus-visible:ring-[#D6B270]"
             >
               <SavoreLogo variant="horizontal" size="md" />
             </button>
@@ -85,8 +92,8 @@ export function Navbar({ currentRoute, onNavigate, onBack }: NavbarProps) {
                   key={link.id}
                   type="button"
                   onClick={() => handleLinkClick(link.id)}
-                  className={`relative py-1 font-label text-[10px] whitespace-nowrap shrink-0 transition-colors duration-500 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#D6B270] ${
-                    isActive ? 'text-[#F3E2BE]' : 'text-[#BFB5A4] hover:text-[#F7F2E8]'
+                  className={`relative py-1 font-label text-[10px] text-over-photo whitespace-nowrap shrink-0 transition-colors duration-500 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#D6B270] ${
+                    isActive ? 'text-[#F3E2BE]' : 'text-[#E6DEC8]/90 hover:text-[#F7F2E8]'
                   }`}
                 >
                   {link.label}

@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowRight, Clock, Expand, Lamp, Sparkles, Users, Volume2, X, Armchair } from 'lucide-react';
 import { DiningView, DiningViewName } from '../types';
 import { SafeImage } from './SafeImage';
@@ -8,6 +9,7 @@ interface ViewDetailModalProps {
   onClose: () => void;
   onOpenPhoto: (index: number) => void;
   onReserveView: (viewName: DiningViewName) => void;
+  suppressEsc?: boolean;
 }
 
 export function ViewDetailModal({
@@ -15,11 +17,12 @@ export function ViewDetailModal({
   onClose,
   onOpenPhoto,
   onReserveView,
+  suppressEsc = false,
 }: ViewDetailModalProps) {
   useEffect(() => {
     if (!view) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && !suppressEsc) onClose();
     };
     document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', onKey);
@@ -27,13 +30,13 @@ export function ViewDetailModal({
       document.body.style.overflow = '';
       window.removeEventListener('keydown', onKey);
     };
-  }, [view, onClose]);
+  }, [view, onClose, suppressEsc]);
 
-  if (!view) return null;
+  if (!view || typeof document === 'undefined') return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-6 md:p-8"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 md:p-8"
       role="dialog"
       aria-modal="true"
       aria-labelledby="view-detail-title"
@@ -145,9 +148,14 @@ export function ViewDetailModal({
                   Space &amp; Aesthetic Studies · {view.photos.length} Photographs
                 </span>
               </div>
-              <span className="font-body italic text-[15px] text-[#BFB5A4]">
-                Select any photograph to open full-screen lightbox
-              </span>
+              <button
+                type="button"
+                onClick={() => onOpenPhoto(0)}
+                className="relative z-20 btn-editorial-outline px-4 py-2 text-[9px] inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
+              >
+                <Expand className="w-3 h-3 stroke-[1.4]" />
+                <span>Open Fullscreen Slideshow (1–{view.photos.length})</span>
+              </button>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -156,7 +164,7 @@ export function ViewDetailModal({
                   key={photo.id}
                   type="button"
                   onClick={() => onOpenPhoto(idx)}
-                  className="group relative text-left overflow-hidden card-gold-border cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#D6B270]"
+                  className="group relative z-10 text-left overflow-hidden card-gold-border cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#D6B270]"
                 >
                   <div className="aspect-[4/3] w-full overflow-hidden bg-[#0B0908] warm-vignette">
                     <SafeImage
@@ -164,13 +172,18 @@ export function ViewDetailModal({
                       alt={`${view.name} — ${photo.title}`}
                       objectPosition={photo.imagePosition}
                       filterStyle={photo.filterStyle}
-                      loading="lazy"
+                      loading="eager"
+                      decoding="sync"
                       className="luxury-img-zoom"
                     />
                   </div>
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B0908]/92 via-[#0B0908]/18 to-transparent opacity-88 group-hover:opacity-96 transition-opacity duration-500" />
+                  <div className="absolute inset-x-0 bottom-0 h-28 scrim-bottom pointer-events-none" />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-x-0 top-0 h-16 scrim-top-nav opacity-70 pointer-events-none"
+                  />
 
-                  <div className="absolute top-3.5 left-4 font-display text-[10px] tracking-[0.18em] text-[#F3E2BE]/85 tabular-nums">
+                  <div className="absolute top-3.5 left-4 font-display text-[10px] tracking-[0.18em] text-[#F3E2BE]/92 tabular-nums text-over-photo">
                     {String(idx + 1).padStart(2, '0')} / {String(view.photos.length).padStart(2, '0')}
                   </div>
 
@@ -179,10 +192,10 @@ export function ViewDetailModal({
                   </div>
 
                   <div className="absolute bottom-0 left-0 right-0 p-5">
-                    <p className="font-label text-[8.5px] text-[#D6B270] mb-0.5">
+                    <p className="font-label text-[8.5px] text-[#D6B270] mb-0.5 text-over-photo">
                       {photo.angle}
                     </p>
-                    <h3 className="font-script text-[26px] leading-[1.25] text-[#F3E2BE]">
+                    <h3 className="font-script text-[26px] leading-[1.25] text-[#F3E2BE] text-over-photo">
                       {photo.title}
                     </h3>
                   </div>
@@ -215,6 +228,7 @@ export function ViewDetailModal({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

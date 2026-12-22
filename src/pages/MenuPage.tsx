@@ -163,11 +163,11 @@ export function MenuPage({
                       objectPosition={dish.imagePosition}
                       className="luxury-img-zoom"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B0908]/82 via-transparent to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 h-24 scrim-bottom pointer-events-none" />
                     <div className="absolute bottom-3.5 left-5 right-5 flex items-center justify-between font-label text-[9px]">
-                      <span className="text-[#F7F2E8]/90">{dish.category}</span>
+                      <span className="text-[#F7F2E8]/95 text-over-photo">{dish.category}</span>
                       {isSignature && (
-                        <span className="text-[#F3E2BE]">Signature</span>
+                        <span className="text-[#F3E2BE] text-over-photo">Signature</span>
                       )}
                     </div>
                   </div>

@@ -12,9 +12,10 @@ interface TastingMenuPageProps {
 const BASE_PRICE = 185;
 const WINE_PAIRING_ADDON = 95;
 const ELIXIR_PAIRING_ADDON = 55;
-const TICK_MS = 50;
-const OVERVIEW_HOLD_MS = 5200;
-const COURSE_HOLD_MS = 4800;
+// Matched exactly to HomePage overview/glide (4500ms / 1020ms) & Gallery course pace (3000ms)
+const OVERVIEW_HOLD_MS = 4500;
+const COURSE_HOLD_MS = 3000;
+const SCROLL_GLIDE_MS = 1020;
 
 export function TastingMenuPage({
   onReserveChefsTable,
@@ -26,6 +27,9 @@ export function TastingMenuPage({
   const [progress, setProgress] = useState(0);
   const [isAutoScrollEnabled, setIsAutoScrollEnabled] = useState(true);
   const [isHoverPaused, setIsHoverPaused] = useState(false);
+  const [isTabHidden, setIsTabHidden] = useState(
+    () => (typeof document !== 'undefined' ? document.hidden : false)
+  );
 
   const courses = journey === 'classic' ? CLASSIC_TASTING_COURSES : VEG_TASTING_COURSES;
   const totalChapters = courses.length + 1;
@@ -38,21 +42,54 @@ export function TastingMenuPage({
   const totalPerGuest = BASE_PRICE + addonPrice;
 
   const sectionRefs = useRef<(HTMLElement | null)[]>([]);
+  const rafRef = useRef<number | null>(null);
+  const lastTickRef = useRef<number | null>(null);
   const elapsedRef = useRef(0);
   const isProgrammaticScrollRef = useRef(false);
   const programmaticTimerRef = useRef<number | null>(null);
+  const activeChapterRef = useRef(activeChapter);
+
+  useEffect(() => {
+    activeChapterRef.current = activeChapter;
+  }, [activeChapter]);
+
+  const clearRaf = useCallback(() => {
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    lastTickRef.current = null;
+  }, []);
+
+  const clearProgrammaticTimer = useCallback(() => {
+    if (programmaticTimerRef.current !== null) {
+      window.clearTimeout(programmaticTimerRef.current);
+      programmaticTimerRef.current = null;
+    }
+  }, []);
+
+  const resetProgress = useCallback(() => {
+    elapsedRef.current = 0;
+    lastTickRef.current = null;
+    setProgress(0);
+  }, []);
 
   useEffect(() => {
     const html = document.documentElement;
     html.style.scrollSnapType = 'y proximity';
     return () => {
       html.style.scrollSnapType = '';
+      clearRaf();
+      clearProgrammaticTimer();
       cancelSmoothScroll();
-      if (programmaticTimerRef.current !== null) {
-        window.clearTimeout(programmaticTimerRef.current);
-        programmaticTimerRef.current = null;
-      }
     };
+  }, [clearRaf, clearProgrammaticTimer]);
+
+  // Pause cleanly when the browser tab is hidden so progress never jumps on return
+  useEffect(() => {
+    const onVis = () => setIsTabHidden(document.hidden);
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
 
   // Track which chapter / course is centered in viewport
@@ -68,13 +105,10 @@ export function TastingMenuPage({
             if (attr !== null) bestIdx = Number(attr);
           }
         }
-        if (bestIdx >= 0 && bestRatio >= 0.42) {
-          setActiveChapter((prev) => {
-            if (prev === bestIdx) return prev;
-            elapsedRef.current = 0;
-            setProgress(0);
-            return bestIdx;
-          });
+        if (bestIdx >= 0 && bestRatio >= 0.42 && bestIdx !== activeChapterRef.current) {
+          activeChapterRef.current = bestIdx;
+          resetProgress();
+          setActiveChapter(bestIdx);
         }
       },
       { threshold: [0.3, 0.5, 0.7] }
@@ -84,7 +118,7 @@ export function TastingMenuPage({
       if (el) observer.observe(el);
     });
     return () => observer.disconnect();
-  }, [journey]);
+  }, [journey, resetProgress]);
 
   const scrollToChapter = useCallback(
     (index: number, keepAutoScroll: boolean) => {
@@ -92,27 +126,27 @@ export function TastingMenuPage({
       const target = sectionRefs.current[clamped];
       if (!target) return;
 
+      clearRaf();
+      clearProgrammaticTimer();
+
       if (!keepAutoScroll) {
         setIsAutoScrollEnabled(false);
       }
 
       isProgrammaticScrollRef.current = true;
-      if (programmaticTimerRef.current !== null) {
-        window.clearTimeout(programmaticTimerRef.current);
-      }
       programmaticTimerRef.current = window.setTimeout(() => {
         isProgrammaticScrollRef.current = false;
-      }, 1200);
+      }, SCROLL_GLIDE_MS + 230);
 
+      activeChapterRef.current = clamped;
       setActiveChapter(clamped);
-      elapsedRef.current = 0;
-      setProgress(0);
+      resetProgress();
 
-      smoothScrollToElement(target, 1020, () => {
+      smoothScrollToElement(target, SCROLL_GLIDE_MS, () => {
         isProgrammaticScrollRef.current = false;
       });
     },
-    [totalChapters]
+    [totalChapters, clearRaf, clearProgrammaticTimer, resetProgress]
   );
 
   // Smart pause on manual scroll or touch drag
@@ -130,54 +164,70 @@ export function TastingMenuPage({
     };
   }, [isModalOpen]);
 
-  // Course-by-course auto-scroll timer (loops back to Course I after final course)
+  const isActivelyTicking =
+    isAutoScrollEnabled && !isHoverPaused && !isModalOpen && !isTabHidden;
+
+  // Frame-accurate 60fps requestAnimationFrame loop matching HomePage exactly
   useEffect(() => {
-    if (!isAutoScrollEnabled || isHoverPaused || isModalOpen) {
+    clearRaf();
+    if (!isActivelyTicking) {
       return;
     }
 
     const holdDuration = activeChapter === 0 ? OVERVIEW_HOLD_MS : COURSE_HOLD_MS;
-    const timer = window.setInterval(() => {
-      elapsedRef.current += TICK_MS;
-      const pct = Math.min((elapsedRef.current / holdDuration) * 100, 100);
+
+    const tick = (now: number) => {
+      if (lastTickRef.current === null) {
+        lastTickRef.current = now;
+      }
+      const delta = now - lastTickRef.current;
+      lastTickRef.current = now;
+      elapsedRef.current += delta;
+
+      const pct = Math.min(100, (elapsedRef.current / holdDuration) * 100);
       setProgress(pct);
 
       if (elapsedRef.current >= holdDuration) {
-        elapsedRef.current = 0;
-        setProgress(0);
+        resetProgress();
         // Loop smoothly from final course directly back to Course I (chapter 1)
         const nextChapter = activeChapter >= courses.length ? 1 : activeChapter + 1;
         scrollToChapter(nextChapter, true);
+        return;
       }
-    }, TICK_MS);
 
-    return () => window.clearInterval(timer);
-  }, [isAutoScrollEnabled, isHoverPaused, isModalOpen, activeChapter, courses.length, scrollToChapter]);
+      rafRef.current = window.requestAnimationFrame(tick);
+    };
 
-  const handleToggleAutoScroll = () => {
+    rafRef.current = window.requestAnimationFrame(tick);
+
+    return () => {
+      clearRaf();
+    };
+  }, [isActivelyTicking, activeChapter, courses.length, scrollToChapter, clearRaf, resetProgress]);
+
+  const handleToggleAutoScroll = useCallback(() => {
+    clearRaf();
+    clearProgrammaticTimer();
+
     setIsAutoScrollEnabled((prev) => {
       const next = !prev;
-      elapsedRef.current = 0;
-      setProgress(0);
       if (next) {
         setIsHoverPaused(false);
-        const currentNode = sectionRefs.current[activeChapter];
+        resetProgress();
+        const currentNode = sectionRefs.current[activeChapterRef.current];
         if (currentNode) {
           isProgrammaticScrollRef.current = true;
-          if (programmaticTimerRef.current !== null) {
-            window.clearTimeout(programmaticTimerRef.current);
-          }
           programmaticTimerRef.current = window.setTimeout(() => {
             isProgrammaticScrollRef.current = false;
-          }, 1100);
-          smoothScrollToElement(currentNode, 960, () => {
+          }, SCROLL_GLIDE_MS + 180);
+          smoothScrollToElement(currentNode, SCROLL_GLIDE_MS, () => {
             isProgrammaticScrollRef.current = false;
           });
         }
       }
       return next;
     });
-  };
+  }, [clearRaf, clearProgrammaticTimer, resetProgress]);
 
   const isCurrent = (idx: number) => (activeChapter === idx ? 'is-visible' : '');
   const stageClass = (idx: number) =>
@@ -190,13 +240,13 @@ export function TastingMenuPage({
 
   return (
     <div className="page-enter relative bg-[#0B0908]">
-      {/* Ultra-Thin Bottom-Edge Gold Countdown Progress Line */}
+      {/* Sleek Ultra-Thin Bottom-Edge Viewport Countdown Progress Line (exact HomePage match) */}
       <div
         aria-hidden="true"
         className="fixed bottom-0 left-0 right-0 h-[2px] z-40 bg-[#F7F2E8]/10 pointer-events-none [transform:translateZ(0)]"
       >
         <div
-          className="h-full bg-gradient-to-r from-[#9A6B2F] via-[#D6B270] to-[#F3E2BE] transition-[width] duration-75 ease-linear"
+          className="h-full bg-gradient-to-r from-[#9A6B2F] via-[#D6B270] to-[#F3E2BE]"
           style={{ width: `${progress}%` }}
         />
       </div>
@@ -261,7 +311,7 @@ export function TastingMenuPage({
           >
             {activeChapter === 0 && (
               <span
-                className="absolute inset-x-0 top-0 bg-[#D6B270] transition-[height] duration-75 ease-linear"
+                className="absolute inset-x-0 top-0 bg-[#D6B270]"
                 style={{ height: `${progress}%` }}
               />
             )}
@@ -298,7 +348,7 @@ export function TastingMenuPage({
               >
                 {isActive && (
                   <span
-                    className="absolute inset-x-0 top-0 bg-[#D6B270] transition-[height] duration-75 ease-linear"
+                    className="absolute inset-x-0 top-0 bg-[#D6B270]"
                     style={{ height: `${progress}%` }}
                   />
                 )}
@@ -363,9 +413,9 @@ export function TastingMenuPage({
                 <button
                   type="button"
                   onClick={() => {
+                    clearRaf();
                     setJourney('classic');
-                    elapsedRef.current = 0;
-                    setProgress(0);
+                    resetProgress();
                   }}
                   className={`font-label py-2.5 text-[9px] rounded-[1px] transition-colors duration-300 cursor-pointer ${
                     journey === 'classic'
@@ -378,9 +428,9 @@ export function TastingMenuPage({
                 <button
                   type="button"
                   onClick={() => {
+                    clearRaf();
                     setJourney('vegetarian');
-                    elapsedRef.current = 0;
-                    setProgress(0);
+                    resetProgress();
                   }}
                   className={`font-label py-2.5 text-[9px] rounded-[1px] transition-colors duration-300 cursor-pointer ${
                     journey === 'vegetarian'
@@ -432,10 +482,10 @@ export function TastingMenuPage({
         </div>
       </section>
 
-      {/* ================= COURSES I – VII (FULL-VIEWPORT FOCAL CHAPTERS) ================= */}
+      {/* ================= COURSES I – VII (FULL-BLEED ALTERNATING FOCAL CHAPTERS) ================= */}
       {courses.map((course, idx) => {
         const chapterIdx = idx + 1;
-        const isEven = idx % 2 === 1;
+        const isTextRight = idx % 2 === 1;
         const isFinal = idx === courses.length - 1;
         const activePairing =
           pairingMode === 'wine'
@@ -453,71 +503,92 @@ export function TastingMenuPage({
             }}
             data-tasting-chapter={chapterIdx}
             style={{ scrollSnapAlign: 'start' }}
-            className="relative min-h-screen w-full flex items-center border-b border-[#D6B270]/16 bg-[#0B0908] py-24 lg:py-28"
+            className="relative min-h-screen w-full flex items-center overflow-hidden border-b border-[#D6B270]/16 bg-[#0B0908] py-24 lg:py-28"
           >
+            {/* Full-bleed edge-to-edge dish photography with focal dish offset away from text */}
+            <div className={`absolute inset-0 z-0 overflow-hidden cine-media-settle ${rev}`}>
+              <img
+                src={course.image}
+                alt=""
+                aria-hidden="true"
+                loading={activeChapter === chapterIdx ? 'eager' : 'lazy'}
+                className="hidden md:block absolute inset-0 w-full h-full object-cover scale-110 blur-[22px] opacity-42 brightness-[0.52] pointer-events-none"
+              />
+              <div
+                className={`absolute inset-0 overflow-hidden ${
+                  isTextRight
+                    ? 'focal-shift-left focal-mask-left'
+                    : 'focal-shift-right focal-mask-right'
+                }`}
+                style={{ ['--focal-shift' as string]: '20%' }}
+              >
+                <SafeImage
+                  src={course.image}
+                  alt={course.title}
+                  objectPosition={isTextRight ? '22% center' : '78% center'}
+                  loading={activeChapter === chapterIdx ? 'eager' : 'lazy'}
+                  fetchPriority={activeChapter === chapterIdx ? 'high' : 'auto'}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div
+                aria-hidden="true"
+                className={`absolute inset-0 pointer-events-none ${
+                  isTextRight ? 'scrim-right' : 'scrim-left'
+                }`}
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-28 scrim-bottom-tight pointer-events-none"
+              />
+            </div>
+
             <article
-              className={`max-w-[1320px] mx-auto w-full px-6 sm:px-10 lg:px-14 pb-12 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center ${stageClass(chapterIdx)}`}
+              className={`relative z-10 max-w-[1440px] mx-auto w-full pb-12 flex ${
+                isTextRight
+                  ? 'justify-end px-8 md:px-14 lg:pl-20 lg:pr-24'
+                  : 'justify-start px-8 md:px-14 lg:px-20'
+              } ${stageClass(chapterIdx)}`}
               onMouseEnter={() => {
                 if (activeChapter === chapterIdx) setIsHoverPaused(true);
               }}
               onMouseLeave={() => setIsHoverPaused(false)}
             >
-              <div className={`lg:col-span-6 ${isEven ? 'lg:order-2' : 'lg:order-1'}`}>
-                <div className="relative group aspect-[4/3] card-gold-border p-3">
-                  <div className="editorial-bracket top-3 left-3 border-t border-l" aria-hidden="true" />
-                  <div className="editorial-bracket bottom-3 right-3 border-b border-r" aria-hidden="true" />
-                  <div className={`relative w-full h-full overflow-hidden rounded-[1px] warm-vignette cine-media-settle ${rev}`}>
-                    <SafeImage
-                      src={course.image}
-                      alt={course.title}
-                      objectPosition={course.imagePosition}
-                      loading={activeChapter === chapterIdx ? 'eager' : 'lazy'}
-                      fetchPriority={activeChapter === chapterIdx ? 'high' : 'auto'}
-                      className="luxury-img-zoom"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div
-                className={`lg:col-span-6 space-y-5 ${
-                  isEven ? 'lg:order-1 lg:pr-8' : 'lg:order-2 lg:pl-8'
-                }`}
-              >
-                <div className={`flex flex-wrap items-center gap-4 chapter-reveal ${rev}`}>
-                  <span className="font-display text-sm sm:text-base tracking-[0.26em] text-[#D6B270] tabular-nums uppercase">
+              <div className="w-full max-w-md lg:max-w-[42%] space-y-5">
+                <div className={`flex flex-wrap items-center gap-3.5 chapter-reveal ${rev}`}>
+                  <span className="font-display text-sm sm:text-base tracking-[0.26em] text-[#D6B270] tabular-nums uppercase text-over-photo">
                     COURSE {course.number}
                   </span>
-                  <span className={`h-px w-12 bg-[#D6B270]/55 origin-center cine-rule-draw ${rev}`} />
-                  <span className="font-label text-[10px] text-[#BFB5A4]">
+                  <span className={`h-px w-10 bg-[#D6B270]/60 origin-left cine-rule-draw ${rev}`} />
+                  <span className="font-label text-[10px] text-[#E6DEC8]/90 text-over-photo">
                     {course.subtitle}
                   </span>
                 </div>
 
-                <h2 className={`font-script text-[clamp(2.9rem,5vw,4.4rem)] text-[#F7F2E8] leading-[1.28] chapter-reveal chapter-delay-1 ${rev}`}>
+                <h2 className={`font-script text-[clamp(2.9rem,4.9vw,4.4rem)] text-[#F7F2E8] leading-[1.22] text-over-photo chapter-reveal chapter-delay-1 ${rev}`}>
                   {course.title}
                 </h2>
 
-                <div className={`gold-rule-tapered max-w-[180px] origin-center cine-rule-draw ${rev}`} />
+                <div className={`gold-rule-tapered max-w-[180px] origin-left cine-rule-draw ${rev}`} />
 
-                <p className={`font-body text-[18px] text-[#BFB5A4] leading-[1.78] chapter-reveal chapter-delay-2 ${rev}`}>
+                <p className={`font-body text-[18px] text-[#E8DFCE] leading-[1.74] text-over-photo chapter-reveal chapter-delay-2 ${rev}`}>
                   {course.description}
                 </p>
 
                 {course.allergens.length > 0 && (
-                  <p className={`font-label text-[9px] text-[#BFB5A4]/75 chapter-reveal chapter-delay-2 ${rev}`}>
+                  <p className={`font-label text-[9px] text-[#D8CFC0]/85 text-over-photo chapter-reveal chapter-delay-2 ${rev}`}>
                     Contains · {course.allergens.join(' / ')}
                   </p>
                 )}
 
                 {activePairing && (
-                  <div className={`pt-5 border-t border-[#D6B270]/16 flex items-start gap-3 chapter-reveal chapter-delay-3 ${rev}`}>
+                  <div className={`pt-5 border-t border-[#D6B270]/22 flex items-start gap-3 chapter-reveal chapter-delay-3 ${rev}`}>
                     <Wine className="w-4 h-4 text-[#D6B270] shrink-0 mt-1 stroke-[1.3]" />
                     <div>
-                      <p className="font-label text-[9px] text-[#D6B270]">
+                      <p className="font-label text-[9px] text-[#D6B270] text-over-photo">
                         {pairingMode === 'wine' ? 'Sommelier Accord' : 'Botanical Elixir Accord'}
                       </p>
-                      <p className="font-heading italic text-[19px] text-[#F3E2BE] mt-1 leading-[1.5]">
+                      <p className="font-heading italic text-[19px] text-[#F3E2BE] mt-1 leading-[1.48] text-over-photo">
                         {activePairing}
                       </p>
                     </div>

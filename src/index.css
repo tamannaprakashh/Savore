@@ -313,6 +313,146 @@
   box-shadow: inset 0 0 76px rgba(8, 6, 5, 0.72);
 }
 
+/* Scoped directional gradient scrims — darken ONLY text zones, transparent before reaching subject */
+.scrim-left {
+  background: linear-gradient(
+    to right,
+    rgba(8, 8, 7, 0.82) 0%,
+    rgba(8, 8, 7, 0.52) 38%,
+    rgba(8, 8, 7, 0) 65%
+  );
+}
+
+.scrim-right {
+  background: linear-gradient(
+    to left,
+    rgba(8, 8, 7, 0.82) 0%,
+    rgba(8, 8, 7, 0.52) 38%,
+    rgba(8, 8, 7, 0) 65%
+  );
+}
+
+.scrim-center {
+  background: radial-gradient(
+    ellipse 54% 50% at 50% 50%,
+    rgba(8, 8, 7, 0.82) 0%,
+    rgba(8, 8, 7, 0.5) 48%,
+    rgba(8, 8, 7, 0) 78%
+  );
+}
+
+.scrim-bottom {
+  background: linear-gradient(
+    to top,
+    rgba(8, 8, 7, 0.82) 0%,
+    rgba(8, 8, 7, 0.44) 36%,
+    rgba(8, 8, 7, 0) 68%
+  );
+}
+
+.scrim-bottom-tight {
+  background: linear-gradient(
+    to top,
+    rgba(8, 8, 7, 0.82) 0%,
+    rgba(8, 8, 7, 0.38) 26%,
+    rgba(8, 8, 7, 0) 52%
+  );
+}
+
+.scrim-top-nav {
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.75) 0%,
+    rgba(0, 0, 0, 0.3) 56%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+.scrim-bottom-controls {
+  background:
+    radial-gradient(ellipse 340px 110px at 0% 100%, rgba(8, 8, 7, 0.78) 0%, rgba(8, 8, 7, 0) 74%),
+    radial-gradient(ellipse 280px 110px at 100% 100%, rgba(8, 8, 7, 0.78) 0%, rgba(8, 8, 7, 0) 74%);
+}
+
+/* Seamless feathered mask so shifted full-bleed photos dissolve naturally into ambient bokeh */
+@media (min-width: 768px) {
+  .focal-mask-right {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.14) 14%,
+      rgba(0, 0, 0, 0.78) 28%,
+      black 40%,
+      black 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.14) 14%,
+      rgba(0, 0, 0, 0.78) 28%,
+      black 40%,
+      black 100%
+    );
+  }
+
+  .focal-mask-left {
+    -webkit-mask-image: linear-gradient(
+      to left,
+      transparent 0%,
+      rgba(0, 0, 0, 0.14) 14%,
+      rgba(0, 0, 0, 0.78) 28%,
+      black 40%,
+      black 100%
+    );
+    mask-image: linear-gradient(
+      to left,
+      transparent 0%,
+      rgba(0, 0, 0, 0.14) 14%,
+      rgba(0, 0, 0, 0.78) 28%,
+      black 40%,
+      black 100%
+    );
+  }
+
+  .focal-shift-right {
+    transform: translate3d(var(--focal-shift, 18%), 0, 0);
+  }
+
+  .focal-shift-left {
+    transform: translate3d(calc(var(--focal-shift, 18%) * -1), 0, 0);
+  }
+}
+
+/* Mobile-only gentle readability wash when text spans full viewport width */
+@media (max-width: 767px) {
+  .scrim-left {
+    background: linear-gradient(
+      to right,
+      rgba(8, 8, 7, 0.86) 0%,
+      rgba(8, 8, 7, 0.66) 62%,
+      rgba(8, 8, 7, 0.35) 100%
+    );
+  }
+  .scrim-right {
+    background: linear-gradient(
+      to left,
+      rgba(8, 8, 7, 0.86) 0%,
+      rgba(8, 8, 7, 0.66) 62%,
+      rgba(8, 8, 7, 0.35) 100%
+    );
+  }
+}
+
+/* Soft obsidian text separation strictly for text layered over photography */
+.text-over-photo {
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.85);
+}
+
+/* Drop-shadow separation for background-clip:text foil gold typography over photos */
+.foil-over-photo {
+  filter: drop-shadow(0 2px 16px rgba(0, 0, 0, 0.85));
+}
+
 /* Unhurried page enter transition */
 @keyframes pageFadeIn {
   from {

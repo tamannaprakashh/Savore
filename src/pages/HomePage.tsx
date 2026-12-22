@@ -46,6 +46,8 @@ interface HeroHorizontalSlide {
   videoUrl?: string;
   kenBurns: 'ken-burns-a' | 'ken-burns-b';
   imagePosition?: string;
+  shiftSide?: 'right' | 'left';
+  shiftAmount?: string;
 }
 
 const HERO_SLIDES: HeroHorizontalSlide[] = [
@@ -57,7 +59,8 @@ const HERO_SLIDES: HeroHorizontalSlide[] = [
     isWordmark: true,
     subtitle:
       'A hushed, candlelit sanctuary dedicated to open-hearth craft, delicate champagne gold light, and the art of savoring every moment, space, and course.',
-    image: ASSETS.heroDining,
+    image: './assets/aistudio/054F4143-5EB3-4DA4-88C5-CDA778AA49EB_d0d41d02.jpeg',
+    imagePosition: '78% center',
     kenBurns: 'ken-burns-a',
   },
   {
@@ -68,6 +71,9 @@ const HERO_SLIDES: HeroHorizontalSlide[] = [
     subtitle:
       'Twenty-four-hour slow-braised heritage cuts finished beside cured fruitwood coals and warm amber light.',
     image: ASSETS.lambShank,
+    imagePosition: '78% center',
+    shiftSide: 'right',
+    shiftAmount: '20%',
     kenBurns: 'ken-burns-b',
   },
   {
@@ -78,6 +84,9 @@ const HERO_SLIDES: HeroHorizontalSlide[] = [
     subtitle:
       'Smoked saffron spirits and botanical elixirs poured in frosted crystal beneath antique brass pendants.',
     image: ASSETS.elixirBar,
+    imagePosition: '82% center',
+    shiftSide: 'right',
+    shiftAmount: '22%',
     kenBurns: 'ken-burns-a',
   },
 ];
@@ -126,7 +135,7 @@ function EditorialFrame({ chapterNum }: { chapterNum: string }) {
       <span className="editorial-bracket bottom-16 sm:bottom-8 right-5 sm:right-10 border-b border-r" aria-hidden="true" />
       <span
         aria-hidden="true"
-        className="hidden md:block absolute top-24 right-14 z-20 font-display text-xs tracking-[0.18em] text-[#F3E2BE]/80 tabular-nums pointer-events-none"
+        className="hidden md:block absolute top-24 right-14 z-20 font-display text-xs tracking-[0.18em] text-[#F3E2BE]/90 text-over-photo tabular-nums pointer-events-none"
       >
         {chapterNum} / 0{CHAPTER_COUNT}
       </span>
@@ -142,6 +151,8 @@ function AmbientMediaLayer({
   kenBurnsClass,
   imagePosition = 'center center',
   fetchPriority = 'auto',
+  shiftSide,
+  shiftAmount = '18%',
 }: {
   image: string;
   videoUrl?: string;
@@ -150,6 +161,8 @@ function AmbientMediaLayer({
   kenBurnsClass: 'ken-burns-a' | 'ken-burns-b';
   imagePosition?: string;
   fetchPriority?: 'high' | 'low' | 'auto';
+  shiftSide?: 'right' | 'left';
+  shiftAmount?: string;
 }) {
   const [videoReady, setVideoReady] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
@@ -165,38 +178,64 @@ function AmbientMediaLayer({
     }
   }, [isActive, videoFailed]);
 
+  const shiftClasses =
+    shiftSide === 'right'
+      ? 'focal-shift-right focal-mask-right'
+      : shiftSide === 'left'
+        ? 'focal-shift-left focal-mask-left'
+        : '';
+
   return (
     <div
       className={`absolute inset-0 overflow-hidden transition-transform duration-[1400ms] ease-out ${
         isActive ? 'scale-100' : 'scale-[1.03]'
       }`}
     >
-      <img
-        src={image}
-        alt={alt}
-        loading={fetchPriority === 'high' ? 'eager' : 'lazy'}
-        fetchPriority={fetchPriority}
-        decoding={fetchPriority === 'high' ? 'sync' : 'async'}
-        referrerPolicy="no-referrer"
-        style={{ objectPosition: imagePosition }}
-        className={`w-full h-full object-cover ${isActive ? kenBurnsClass : ''}`}
-      />
-      {videoUrl && !videoFailed && (
-        <video
-          ref={vidRef}
-          src={videoUrl}
-          muted
-          playsInline
-          autoPlay
-          loop
-          preload={isActive ? 'metadata' : 'none'}
-          onCanPlay={() => setVideoReady(true)}
-          onError={() => setVideoFailed(true)}
-          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
-            videoReady ? 'opacity-100' : 'opacity-0'
-          }`}
+      {/* Seamless soft ambient echo so candlelight, bokeh & shadows continue edge-to-edge behind text */}
+      {shiftSide && (
+        <img
+          src={image}
+          alt=""
+          aria-hidden="true"
+          loading={fetchPriority === 'high' ? 'eager' : 'lazy'}
+          decoding="async"
+          referrerPolicy="no-referrer"
+          className="hidden md:block absolute inset-0 w-full h-full object-cover scale-110 blur-[22px] opacity-42 brightness-[0.52] pointer-events-none"
         />
       )}
+
+      {/* Tack-sharp 4K focal photo shifted smoothly into the open side away from text */}
+      <div
+        className={`absolute inset-0 overflow-hidden ${shiftClasses}`}
+        style={shiftSide ? ({ ['--focal-shift' as string]: shiftAmount }) : undefined}
+      >
+        <img
+          src={image}
+          alt={alt}
+          loading={fetchPriority === 'high' ? 'eager' : 'lazy'}
+          fetchPriority={fetchPriority}
+          decoding={fetchPriority === 'high' ? 'sync' : 'async'}
+          referrerPolicy="no-referrer"
+          style={{ objectPosition: imagePosition }}
+          className={`w-full h-full object-cover ${isActive ? kenBurnsClass : ''}`}
+        />
+        {videoUrl && !videoFailed && (
+          <video
+            ref={vidRef}
+            src={videoUrl}
+            muted
+            playsInline
+            autoPlay
+            loop
+            preload={isActive ? 'metadata' : 'none'}
+            onCanPlay={() => setVideoReady(true)}
+            onError={() => setVideoFailed(true)}
+            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${
+              videoReady ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        )}
+      </div>
     </div>
   );
 }
@@ -579,38 +618,40 @@ export function HomePage({
                 isActive={activeChapter === 0 && isSlideActive}
                 kenBurnsClass={slide.kenBurns}
                 imagePosition={slide.imagePosition}
+                shiftSide={slide.shiftSide}
+                shiftAmount={slide.shiftAmount}
                 fetchPriority={idx === 0 ? 'high' : 'auto'}
               />
             </div>
           );
         })}
 
-        <div className="absolute inset-0 z-10 bg-gradient-to-t from-[#0B0908]/88 via-transparent to-[#0B0908]/32 pointer-events-none" />
-        <div className="absolute inset-0 z-10 bg-gradient-to-r from-[#0B0908]/76 via-[#0B0908]/24 to-transparent pointer-events-none" />
+        <div className="absolute inset-0 z-10 scrim-left pointer-events-none" />
+        <div className="absolute inset-x-0 bottom-0 h-28 z-10 scrim-bottom-tight pointer-events-none" />
 
         <div
-          className={`relative z-20 w-full max-w-[1440px] mx-auto px-8 sm:px-14 lg:px-20 pt-24 pb-28 cine-chapter-stage ${
+          className={`relative z-20 w-full max-w-[1440px] mx-auto px-8 md:px-14 lg:px-20 pt-24 pb-28 cine-chapter-stage ${
             activeChapter === 0 ? 'is-current' : 'is-departing'
           }`}
         >
-          <div key={HERO_SLIDES[heroSlide].id} className="max-w-3xl space-y-5">
-            <p className="hero-stagger-1 font-label text-[10px] text-[#D6B270]">
+          <div key={HERO_SLIDES[heroSlide].id} className="max-w-md lg:max-w-[42%] space-y-5">
+            <p className="hero-stagger-1 font-label text-[10px] text-[#D6B270] text-over-photo">
               {HERO_SLIDES[heroSlide].accentLabel}
             </p>
-            <p className="hero-stagger-1 font-script text-[36px] sm:text-[46px] leading-[1.35] text-[#F3E2BE]">
+            <p className="hero-stagger-1 font-script text-[34px] sm:text-[42px] leading-[1.32] text-[#F3E2BE] text-over-photo">
               {HERO_SLIDES[heroSlide].scriptTag}
             </p>
             {HERO_SLIDES[heroSlide].isWordmark ? (
-              <h1 className="hero-stagger-2 font-display foil-gold-text text-[clamp(2.9rem,7vw,5.8rem)] font-normal leading-[1.08] tracking-[0.16em]">
+              <h1 className="hero-stagger-2 font-display foil-gold-text foil-over-photo text-[clamp(2.9rem,6vw,5.2rem)] font-normal leading-[1.08] tracking-[0.16em]">
                 {HERO_SLIDES[heroSlide].titleTop}
               </h1>
             ) : (
-              <h1 className="hero-stagger-2 font-script foil-gold-text text-[clamp(3.6rem,8vw,6.8rem)] leading-[1.3]">
+              <h1 className="hero-stagger-2 font-script foil-gold-text foil-over-photo text-[clamp(3.2rem,5.6vw,5.1rem)] leading-[1.24]">
                 {HERO_SLIDES[heroSlide].titleTop}
               </h1>
             )}
             <div className={`gold-rule-tapered max-w-xs cine-rule-draw ${activeChapter === 0 ? 'is-visible' : ''}`} />
-            <p className="hero-stagger-3 font-body text-[18px] sm:text-[20px] text-[#BFB5A4] max-w-xl leading-[1.75]">
+            <p className="hero-stagger-3 font-body text-[18px] sm:text-[19px] text-[#E8DFCE] max-w-md leading-[1.7] text-over-photo">
               {HERO_SLIDES[heroSlide].subtitle}
             </p>
             <div
@@ -628,7 +669,7 @@ export function HomePage({
               <button
                 type="button"
                 onClick={() => onNavigate('gallery')}
-                className="btn-editorial-outline px-8 py-4 text-[10px] cursor-pointer whitespace-nowrap"
+                className="relative z-20 btn-editorial-outline px-8 py-4 text-[10px] cursor-pointer whitespace-nowrap"
               >
                 Explore Table Views
               </button>
@@ -685,27 +726,31 @@ export function HomePage({
           alt="Close-up fine-dining plating at Savoré"
           isActive={activeChapter === 1}
           kenBurnsClass="ken-burns-b"
+          imagePosition="78% center"
+          shiftSide="right"
+          shiftAmount="16%"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0908]/92 via-[#0B0908]/38 to-[#0B0908]/48 pointer-events-none" />
+        <div className="absolute inset-0 scrim-left pointer-events-none" />
+        <div className="absolute inset-x-0 bottom-0 h-52 scrim-bottom pointer-events-none" />
 
         <div
-          className={`relative z-10 w-full max-w-[1440px] mx-auto px-8 sm:px-14 lg:px-20 pt-32 flex-1 flex flex-col justify-center gap-12 cine-chapter-stage ${
+          className={`relative z-10 w-full max-w-[1440px] mx-auto px-8 md:px-14 lg:px-20 pt-32 flex-1 flex flex-col justify-center gap-12 cine-chapter-stage ${
             activeChapter === 1 ? 'is-current' : 'is-departing'
           }`}
         >
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-10">
-            <div className="space-y-4 max-w-xl">
-              <p className={`chapter-reveal ${revealed(1)} font-label text-[10px] text-[#D6B270]`}>
+            <div className="space-y-4 max-w-md lg:max-w-[42%]">
+              <p className={`chapter-reveal ${revealed(1)} font-label text-[10px] text-[#D6B270] text-over-photo`}>
                 Ambrosia · The Evening Menu
               </p>
-              <h2 className={`chapter-reveal chapter-delay-1 ${revealed(1)} font-script text-[clamp(3.2rem,5.8vw,5.2rem)] leading-[1.35] text-[#F3E2BE]`}>
+              <h2 className={`chapter-reveal chapter-delay-1 ${revealed(1)} font-script text-[clamp(3.1rem,5.4vw,4.9rem)] leading-[1.28] text-[#F3E2BE] text-over-photo`}>
                 Signature Creations
               </h2>
               <div className={`chapter-reveal chapter-delay-2 ${revealed(1)} pt-2`} {...pauseOnHoverProps}>
                 <button
                   type="button"
                   onClick={() => onJumpToMenu({ category: 'All', dietary: 'Signature' })}
-                  className="font-label inline-flex items-center gap-2.5 text-[10px] text-[#D6B270] hover:text-[#F3E2BE] border-b border-[#D6B270]/45 pb-1.5 transition-colors duration-500 cursor-pointer"
+                  className="font-label inline-flex items-center gap-2.5 text-[10px] text-[#D6B270] hover:text-[#F3E2BE] border-b border-[#D6B270]/45 pb-1.5 transition-colors duration-500 cursor-pointer text-over-photo"
                 >
                   <span>Inspect All {DISHES.length} Plates</span>
                   <ArrowRight className="w-3.5 h-3.5 stroke-[1.3]" />
@@ -765,7 +810,7 @@ export function HomePage({
         </div>
       </section>
 
-      {/* ================= CHAPTER 03: CRAFT & PHILOSOPHY ================= */}
+      {/* ================= CHAPTER 03: CRAFT & PHILOSOPHY (FULL-BLEED, SUBJECT LEFT) ================= */}
       <section
         ref={(el) => {
           chapterRefs.current[2] = el;
@@ -774,37 +819,29 @@ export function HomePage({
         className="chapter-section relative min-h-screen lg:h-[100svh] w-full flex items-center overflow-hidden bg-[#0E0B09] border-y border-[#D6B270]/16"
       >
         <EditorialFrame chapterNum="03" />
+        <AmbientMediaLayer
+          image={ASSETS.breadsSides}
+          alt="Artisan breads, blistered naan, and hearth accompaniments"
+          isActive={activeChapter === 2}
+          kenBurnsClass="ken-burns-a"
+          imagePosition="22% center"
+          shiftSide="left"
+          shiftAmount="20%"
+        />
+        <div className="absolute inset-0 scrim-right pointer-events-none" />
+        <div className="absolute inset-x-0 bottom-0 h-28 scrim-bottom-tight pointer-events-none" />
 
         <div
-          className={`w-full max-w-[1440px] mx-auto px-8 sm:px-14 lg:px-20 py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center cine-chapter-stage ${
+          className={`relative z-10 w-full max-w-[1440px] mx-auto px-8 md:px-14 lg:px-20 py-24 flex justify-end cine-chapter-stage ${
             activeChapter === 2 ? 'is-current' : 'is-departing'
           }`}
         >
-          <div className={`lg:col-span-6 chapter-reveal ${revealed(2)}`}>
-            <div className="relative h-[340px] sm:h-[440px] lg:h-[68vh] max-h-[600px] border border-[#D6B270]/22 p-3 bg-[#16120F]/65">
-              <div className="w-full h-full relative overflow-hidden warm-vignette">
-                <img
-                  src={ASSETS.breadsSides}
-                  alt="Artisan breads, blistered naan, and hearth accompaniments"
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                  className={`w-full h-full object-cover ${activeChapter === 2 ? 'ken-burns-a' : ''}`}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0B0908]/82 via-transparent to-transparent" />
-                <div className="absolute bottom-5 left-6 right-6 flex items-center justify-between">
-                  <span className="font-label text-[10px] text-[#F7F2E8]/90">Our Craft</span>
-                  <span className="font-script text-[26px] text-[#F3E2BE]">Est. 2019</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="lg:col-span-6 space-y-8">
+          <div className="w-full max-w-lg lg:max-w-[48%] space-y-7">
             <div className="space-y-3">
-              <p className={`chapter-reveal ${revealed(2)} font-label text-[10px] text-[#D6B270]`}>
-                Meraki · Provenance &amp; Craft
+              <p className={`chapter-reveal ${revealed(2)} font-label text-[10px] text-[#D6B270] text-over-photo`}>
+                Meraki · Provenance &amp; Craft · Est. 2019
               </p>
-              <h2 className={`chapter-reveal chapter-delay-1 ${revealed(2)} font-script text-[clamp(3.1rem,5.2vw,4.9rem)] leading-[1.35] text-[#F3E2BE]`}>
+              <h2 className={`chapter-reveal chapter-delay-1 ${revealed(2)} font-script text-[clamp(3rem,5vw,4.7rem)] leading-[1.28] text-[#F3E2BE] text-over-photo`}>
                 Seasonal Alchemy
               </h2>
             </div>
@@ -815,12 +852,12 @@ export function HomePage({
                 return (
                   <div
                     key={card.title}
-                    className={`chapter-reveal chapter-delay-${Math.min(i + 1, 4)} ${revealed(2)} card-gold-border p-7 space-y-2.5`}
+                    className={`chapter-reveal chapter-delay-${Math.min(i + 1, 4)} ${revealed(2)} card-gold-border p-6 space-y-2`}
                     {...pauseOnHoverProps}
                   >
                     <Icon className="w-4 h-4 text-[#D6B270] stroke-[1.3]" />
-                    <h3 className="font-script text-[30px] leading-[1.3] text-[#F3E2BE]">{card.title}</h3>
-                    <p className="font-body text-[16px] text-[#BFB5A4] leading-[1.68]">{card.caption}</p>
+                    <h3 className="font-script text-[28px] leading-[1.26] text-[#F3E2BE]">{card.title}</h3>
+                    <p className="font-body text-[15.5px] text-[#D8CFC0] leading-[1.64]">{card.caption}</p>
                   </div>
                 );
               })}
@@ -844,21 +881,24 @@ export function HomePage({
           alt="Savoré culinary brigade working beside the open hearth"
           isActive={activeChapter === 3}
           kenBurnsClass="ken-burns-a"
-          imagePosition="55% 28%"
+          imagePosition="78% 28%"
+          shiftSide="right"
+          shiftAmount="18%"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0908]/92 via-[#0B0908]/52 to-[#0B0908]/50 pointer-events-none" />
+        <div className="absolute inset-0 scrim-left pointer-events-none" />
+        <div className="absolute inset-x-0 bottom-0 h-60 scrim-bottom pointer-events-none" />
 
         <div
-          className={`relative z-10 w-full max-w-[1440px] mx-auto px-8 sm:px-14 lg:px-20 py-24 space-y-8 cine-chapter-stage ${
+          className={`relative z-10 w-full max-w-[1440px] mx-auto px-8 md:px-14 lg:px-20 py-24 space-y-8 cine-chapter-stage ${
             activeChapter === 3 ? 'is-current' : 'is-departing'
           }`}
         >
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div className="max-w-xl space-y-2.5">
-              <p className={`chapter-reveal ${revealed(3)} font-label text-[10px] text-[#D6B270]`}>
+            <div className="max-w-md lg:max-w-[42%] space-y-2.5">
+              <p className={`chapter-reveal ${revealed(3)} font-label text-[10px] text-[#D6B270] text-over-photo`}>
                 Sine Qua Non · Culinary Visionaries
               </p>
-              <h2 className={`chapter-reveal chapter-delay-1 ${revealed(3)} font-script text-[clamp(3rem,5vw,4.6rem)] leading-[1.3] text-[#F3E2BE]`}>
+              <h2 className={`chapter-reveal chapter-delay-1 ${revealed(3)} font-script text-[clamp(3rem,4.8vw,4.5rem)] leading-[1.28] text-[#F3E2BE] text-over-photo`}>
                 Meet the Culinary Masters
               </h2>
             </div>
@@ -895,12 +935,12 @@ export function HomePage({
                     style={{ objectPosition: chef.portraitPosition ?? '50% 16%' }}
                     className="w-full h-full object-cover luxury-img-zoom"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B0908]/92 via-transparent to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 h-32 scrim-bottom pointer-events-none" />
                   <div className="absolute bottom-3 left-4 right-4">
-                    <p className="font-script text-[24px] sm:text-[26px] leading-[1.2] text-[#F3E2BE] truncate">
+                    <p className="font-script text-[24px] sm:text-[26px] leading-[1.2] text-[#F3E2BE] truncate text-over-photo">
                       {chef.name}
                     </p>
-                    <p className="font-label text-[8px] text-[#D6B270] truncate mt-0.5">
+                    <p className="font-label text-[8px] text-[#D6B270] truncate mt-0.5 text-over-photo">
                       {chef.role}
                     </p>
                   </div>
@@ -921,12 +961,12 @@ export function HomePage({
       >
         <EditorialFrame chapterNum="05" />
         <AmbientMediaLayer
-          image={ASSETS.viewTerrace}
+          image="./assets/aistudio/3E74DF32-F954-4A73-B394-87D977D2CD61_73a052f1.jpeg"
           alt="The Starlight Terrace at dusk at Savoré"
           isActive={activeChapter === 4}
           kenBurnsClass="ken-burns-b"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0908]/92 via-[#0B0908]/44 to-[#0B0908]/42 pointer-events-none" />
+        <div className="absolute inset-0 scrim-center pointer-events-none" />
 
         <div
           className={`relative z-10 w-full max-w-[1440px] mx-auto px-8 sm:px-14 lg:px-20 pt-28 flex-1 flex flex-col items-center justify-center text-center gap-5 cine-chapter-stage ${
@@ -940,15 +980,15 @@ export function HomePage({
             </span>
           </div>
 
-          <p className={`chapter-reveal ${revealed(4)} font-label text-[10px] text-[#D6B270] pt-1`}>
+          <p className={`chapter-reveal ${revealed(4)} font-label text-[10px] text-[#D6B270] pt-1 text-over-photo`}>
             Carpe Noctem
           </p>
 
-          <h2 className={`chapter-reveal chapter-delay-1 ${revealed(4)} font-script foil-gold-text text-[clamp(3.6rem,7vw,6.2rem)] leading-[1.32] max-w-4xl`}>
+          <h2 className={`chapter-reveal chapter-delay-1 ${revealed(4)} font-script foil-gold-text foil-over-photo text-[clamp(3.6rem,7vw,6.2rem)] leading-[1.32] max-w-4xl`}>
             Reserve Your Evening
           </h2>
 
-          <p className={`chapter-reveal chapter-delay-2 ${revealed(4)} font-body text-[18px] sm:text-[19px] text-[#BFB5A4] max-w-xl leading-[1.72]`}>
+          <p className={`chapter-reveal chapter-delay-2 ${revealed(4)} font-body text-[18px] sm:text-[19px] text-[#E8DFCE] max-w-xl leading-[1.72] text-over-photo`}>
             Six curated dining views · Open Hearth · Starlight Terrace · Glass Conservatory · Private Wine Vault
           </p>
 
@@ -967,7 +1007,7 @@ export function HomePage({
             <button
               type="button"
               onClick={() => onNavigate('gallery')}
-              className="btn-editorial-outline px-8 py-4 text-[10px] cursor-pointer whitespace-nowrap"
+              className="relative z-20 btn-editorial-outline px-8 py-4 text-[10px] cursor-pointer whitespace-nowrap"
             >
               Explore 6 Dining Views
             </button>

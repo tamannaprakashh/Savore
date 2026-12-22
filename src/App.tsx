@@ -204,6 +204,12 @@ export default function App() {
         </main>
 
         <Footer onNavigate={navigate} onReplayIntro={handleReplayIntro} />
+
+        {/* Subtle bottom-corner scrim strictly behind AUTO-SCROLL pill and CONCIERGE button */}
+        <div
+          aria-hidden="true"
+          className="fixed bottom-0 left-0 right-0 h-[116px] z-20 pointer-events-none scrim-bottom-controls"
+        />
       </div>
 
       <DishModal
